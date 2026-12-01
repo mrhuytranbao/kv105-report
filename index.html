@@ -233,7 +233,7 @@ body.kh #khkd{display:block}
    <label>Tháng phân tích</label><select id="mon"></select>
   </div>
  </div>
- <nav><a href="#s1">1. Heatmap KPI</a><a href="#s2">2. Bảng KPI</a><a href="#s3">3. Net – DNTH</a><a href="#s4">4. Keydriver</a><a href="#s5">5. Chỉ số vận hành</a><a href="#s6">6. MT bottom-up T11</a><a href="#s7">7. Action</a></nav>
+ <nav><a href="#s1">1. Heatmap KPI</a><a href="#s2">2. Bảng KPI</a><a href="#s3">3. Xu hướng TH–MT</a><a href="#s4">4. Keydriver</a><a href="#s5">5. Chỉ số vận hành</a><a href="#s6">6. MT bottom-up T11</a><a href="#s7">7. Action</a></nav>
 </header>
 <main>
 <div class="q4">
@@ -256,8 +256,9 @@ body.kh #khkd{display:block}
 <div class="card scroll"><table class="kt" id="kt"></table></div>
 </section>
 
-<section id="s3"><h2><span class="n">3</span>Net và Dư nợ thực hiện (DNTH)</h2>
-<div class="grid2"><div class="card ch" id="c_net"></div><div class="card ch" id="c_dnth"></div></div></section>
+<section id="s3"><h2><span class="n">3</span>Xu hướng chỉ số chính – TH vs MT</h2>
+<div class="grid3"><div class="card ch" id="c_net"></div><div class="card ch" id="c_dnth"></div><div class="card ch" id="c_gnn"></div>
+<div class="card ch" id="c_khm"></div><div class="card ch" id="c_rut"></div><div class="card ch" id="c_rfw"></div></div></section>
 
 <section id="s4"><h2><span class="n">4</span>Keydriver</h2>
 <p class="desc">GNN = GNN KHM + GNN KHQL (Vay lại + Topup). %Rút net = Rút net / DN đầu kỳ (không có KPI). %RFW = RFW / DPD0 đầu kỳ (BI).</p>
@@ -480,7 +481,29 @@ function s3(){
  const d=series('dnth'),md=series('mt_dnth'),U2=unit([d,md]),td=trend(d),gp=d.map((v,i)=>v!=null&&md[i]!=null?v-md[i]:null),tg=trend(gp.map(v=>v==null?null:v+1e6));
  draw('c_dnth','Dư nợ thực hiện (DNTH) – TH vs MT',U2.u,cm(`DNTH ${fmt(last(d))} tr, ${hit(last(d),last(md))}; ${arrow(chg(d))} so tháng trước.`,
    (last(gp)<0&&prev(gp)!=null&&last(gp)<prev(gp))?warn(`Khoảng hụt DN so MT đang nới rộng (${fmt(last(gp))} tr) → ưu tiên tái tục 4W, chuyển KH đang vay sang gói 5,4% tại quầy.`):ht(last(d),last(md))>=1?'DN đạt MT: ưu tiên chất lượng – kiểm soát HKTT cuối ngày, giữ RFW ≤ 3,2%.':'Thiếu DN so MT → ưu tiên tái tục 4W (Gốc lãi ≥ 36T), Re-call KH tất toán.',tw('DNTH',td)+(prev(gp)!=null?` · chênh so MT ${fmt(prev(gp))} → ${fmt(last(gp))} tr`:'')),
-  {data:{labels:X,datasets:[L('DNTH',sc1(d,U2),C.th,{datalabels:Object.assign(dl(U2.dg),dlTop,{color:C.th})}),L('MT DNTH (AM)',sc1(md,U2),C.mt,{borderDash:[6,4],datalabels:Object.assign(dl(U2.dg),dlBot,{color:'#7d8681'})})]}})}
+  {data:{labels:X,datasets:[L('DNTH',sc1(d,U2),C.th,{datalabels:Object.assign(dl(U2.dg),dlTop,{color:C.th})}),L('MT DNTH (AM)',sc1(md,U2),C.mt,{borderDash:[6,4],datalabels:Object.assign(dl(U2.dg),dlBot,{color:'#7d8681'})})]}});
+ const LP=(a,b,la,lb,dg)=>[L(la,a,C.th,{datalabels:Object.assign(dl(dg),dlTop,{color:C.th})}),L(lb,b,C.mt,{borderDash:[6,4],datalabels:Object.assign(dl(dg),dlBot,{color:'#7d8681'})})];
+ const LPp=(a,b,la,lb)=>[L(la,a,C.th,{datalabels:Object.assign(dl(1,1),dlTop,{color:C.th})})].concat(b?[L(lb,b,C.mt,{borderDash:[6,4],datalabels:Object.assign(dl(1,1),dlBot,{color:'#7d8681'})})]:[]);
+ /* GNN */
+ const g=series('gnn'),mg=series('mt_gnn'),U3=unit([g,mg]),tgn=trend(g);
+ draw('c_gnn','GNN – TH vs MT',U3.u,cm(`GNN ${fmt(last(g))} tr, ${hit(last(g),last(mg))}; ${arrow(chg(g))} so tháng trước.`,
+   tgn.dir<0&&ht(last(g),last(mg))<1?warn('GNN hụt MT và đang giảm → soi cơ cấu KHM/KHQL (mục 4), Re-call tệp tất toán + tái tục 4W khung giờ vàng.'):ht(last(g),last(mg))>=1?'GNN đạt MT: giữ chất lượng đầu vào – LTV KHM/KHQL tối đa 62%, ưu tiên SP trọng điểm.':'GNN hụt MT → tăng Re-call KHQL và chăm đơn HO trong ngày.',tw('GNN',tgn)),
+  {data:{labels:X,datasets:LP(sc1(g,U3),sc1(mg,U3),'GNN TH','MT GNN',U3.dg)}});
+ /* KHM */
+ const k=series('khm'),mk=series('mt_khm'),tk=trend(k);
+ draw('c_khm','KHM – TH vs MT','Số khách hàng mới',cm(`KHM ${fmt(last(k))} KH, ${hit(last(k),last(mk))}; ${arrow(chg(k))} so tháng trước.`,
+   tk.dir<0&&ht(last(k),last(mk))<1?warn('KHM hụt MT và đang giảm → rà kênh (C8) và F2S HO/PTĐT, tăng Trade địa bàn tuần tới.'):ht(last(k),last(mk))>=1?'KHM đạt MT: giữ nhịp kênh mạnh nhất, kiểm soát RFW KHM (C13).':'KHM hụt MT → đẩy chăm đơn HO trong ngày + Trade chợ/KCN.',tw('KHM',tk)),
+  {data:{labels:X,datasets:LP(k,mk,'KHM TH','MT KHM',0)}});
+ /* %Rút */
+ const r=series('rutp'),rk=months().map(t=>(agg(t,'KV')||{}).rutp),trr=trend(r,6,1);
+ draw('c_rut','%Rút net – TH'+(S.pgd!=='KV'?' vs TB KV':''),'% Rút net / DN đầu kỳ · không có KPI',cm(`%Rút ${pct(last(r))}${S.pgd!=='KV'?' vs TB KV '+pct(last(rk)):''}; so tháng trước ${prev(r)!=null?pct(prev(r)):'–'}.`,
+   trr.dir>0?warn('%Rút đang TĂNG → khóa danh mục dự phóng 4W T & T+1, tips kéo dài tenor, chuyển KH sang gói 5,4%.'):'Rút ổn định – duy trì danh mục dự phóng 4W và tips kéo dài tenor.',tw('%Rút',trr)),
+  {data:{labels:X,datasets:LPp(r,S.pgd!=='KV'?rk:null,'%Rút TH','TB KV')},options:{scales:{y:{ticks:{callback:v=>pct(v,1)}}}}});
+ /* %RFW */
+ const f=series('rfw'),mf=series('mt_rfw'),tf=trend(f,6,1);
+ draw('c_rfw','%RFW – TH vs MT','% RFW / DPD0 đầu kỳ (BI) · thấp hơn MT là đạt',cm(`%RFW ${pct(last(f),2)} vs MT ${pct(last(mf),2)} → ${hit(last(f),last(mf),1)}.`,
+   last(f)>last(mf)?warn('Vượt MT: thu hồi HVS 100%, kiểm soát HKTT cuối ngày, Combo HKTT + Ân hạn.'):tf.dir>0?warn('Trong MT nhưng đang TĂNG → khoanh tệp trễ 1–10 ngày, nhắc nợ trước hạn.'):'Trong ngưỡng – giữ kỷ luật nhắc nợ trước hạn.',tw('%RFW',tf)),
+  {data:{labels:X,datasets:LPp(f,mf,'%RFW TH','MT %RFW')},options:{scales:{y:{ticks:{callback:v=>pct(v,1)}}}}})}
 
 /* ---------- section 4 ---------- */
 function s4(){
@@ -878,7 +901,7 @@ function khkd(){
  nB.push(`${kem(kst(ht(A.rfw,A.mt_rfw,1)))} <b>%RFW ${pct(A.rfw,2)}</b> vs MT ${pct(A.mt_rfw,2)}; %Rút net ${pct(A.rutp,1)} (${kdel(A.rutp,P.rutp,1,1)}).`);
  nB.push(`${kem(kst(ht(A.bh,A.mt_bh)))} <b>BH quy đổi ${fmt(A.bh)} tr</b> (HT ${pct(ht(A.bh,A.mt_bh),0)}) – ĐL mới đạt ${pct(ht(A.bh_dl,A.mt_bh_dl),0)} MT.`);
  add('',hd(`Tổng kết ${mT}/${T.slice(0,4)}`,'Số liệu toàn KV 15 PGD · màu theo %HT MT (RFW, TLT, Rút: thấp hơn là tốt)')+`<div class="g2r"><div class="tiles">${tl}</div><div class="nx"><h4>Nhận định</h4>${nB.map(x=>`<p>${x}</p>`).join('')}</div></div>`);
- /* ---------- 3. Net – DNTH ---------- */
+ /* ---------- 3. Xu hướng TH–MT ---------- */
  const qM=['2026-10','2026-11','2026-12'],qK=qM.reduce((s,t)=>s+D.recs.filter(r=>r.t===t).reduce((a,r)=>a+(r.mt_net||0),0),0),qD=qM.filter(t=>MON.includes(t)).reduce((s,t)=>s+(agg(t,'KV').net||0),0);
  const left=qM.filter(t=>!MON.includes(t)).length;
  add('',hd(`Net ${hit(A.net,A.mt_net).includes('đạt')&&ht(A.net,A.mt_net)>=1?'vượt MT':'chưa đạt MT'} – Q4 còn ${fmt(Math.max(0,qK-qD))} tr`,'Net = DNTH cuối kỳ − DN đầu kỳ · triệu đồng')+
