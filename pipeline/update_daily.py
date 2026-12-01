@@ -6,8 +6,9 @@ Dùng:
   python3 update_daily.py check day.json  # đối chiếu tổng PGD với tổng KV trong file ngày
   python3 update_daily.py comb "T1:p1" "T2:p2"   # gộp % vs T-1 (cùng kỳ) của nhiều kênh, vd Topup My F88 + Tại quầy
      p = % BI dạng số (41.3), 'inf' (Infinity/Vô hạn) ; kênh trống mà BI ghi -100 -> "0:-100" 
+Mỗi lần ghi: lưu luôn daily_months/<mon>.json (web có ô chọn Tháng, tháng cũ đọc từ file này).
 Chạy trong thư mục gốc repo (cạnh daily.html)."""
-import json, sys, re
+import json, sys, re, os
 F = 'daily.html'
 def load():
     s = open(F, encoding='utf-8').read()
@@ -15,6 +16,12 @@ def load():
     return s, a, b, json.loads(s[a:b])
 def save(s, a, b, d):
     s = s[:a] + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + s[b:]
+    # lưu trữ tháng: daily_months/YYYY-MM.json (để chọn tháng trên web) + cập nhật danh sách MONS
+    os.makedirs('daily_months', exist_ok=True)
+    json.dump(d, open(f"daily_months/{d['mon']}.json", 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    mons = sorted(f[:-5] for f in os.listdir('daily_months') if f.endswith('.json'))
+    i, j = s.index('/*M0*/') + 6, s.index('/*M1*/')
+    s = s[:i] + json.dumps(mons) + s[j:]
     open(F, 'w', encoding='utf-8').write(s)
 def comb(parts):
     T = ck = 0; unk = False
