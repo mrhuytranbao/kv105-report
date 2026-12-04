@@ -211,6 +211,7 @@ body.kh #khkd{display:block}
 .sl .nx p{font-size:16px}
 .sl .kt2.mt td:nth-child(2),.sl .kt2.mt th:nth-child(2){text-align:left}.sl .kt2.mt td:first-child{white-space:nowrap}
 .rv div{margin:3px 0}.rv .topg{display:block;background:#fdecea;border-left:3px solid #c0392b;padding:4px 8px;border-radius:4px;color:#7b241c;font-weight:600}
+.sl .rec{min-height:70px;border:2px dashed #b8d8c4;border-radius:8px;padding:8px 12px;margin-top:6px;color:var(--g);font-weight:600;line-height:1.5;outline:none;background:#f6fbf8;cursor:text}.sl .rec:focus{border-color:var(--g);background:#fff}.sl .rec:empty::before{content:attr(data-ph);color:#9aa39e;font-weight:400}#kov .rec:empty{display:none}#kov .rec{border-style:solid;cursor:default}
 </style>
 </head>
 <body>
@@ -1020,7 +1021,7 @@ function khkd(){
  /* ---------- render ---------- */
  const N=SL.length;
  document.getElementById('khs').innerHTML=SL.map((s,i)=>`<div class="slw"><div class="sl ${s.cls}" data-i="${i}">${s.html}<div class="pg">KV 10.5 · KHKD ${mN}/${TN.slice(0,4)} · ${i+1}/${N}</div></div></div>`).join('');
- kfit();
+ kfit();krec(TN);
  const LB=T6.map(ml);
  kch('kc_net',{data:{labels:LB,datasets:[Bd('Net TH',ser('net'),C.th,{datalabels:kdl(0,0,dlBarTop)}),L('MT Net',ser('mt_net'),C.red,{borderDash:[6,4],pointRadius:0,datalabels:{display:false}}),L('DNTH (tỷ)',ser(a=>a.dnth/1000),'#1d2a24',{yAxisID:'y1',datalabels:Object.assign(kdl(1),dlTop)})]},options:{scales:{x:{grid:{display:false}},y:{beginAtZero:true},y1:{position:'right',grid:{display:false}}}}});
  kch('kc_gnn',{data:{labels:LB,datasets:[Bd('KHM',ser('gkhm'),C.khm,{stack:'g',datalabels:Object.assign(kdl(0),dlMid)}),Bd('Vay lại',ser('gvl'),C.vl,{stack:'g',datalabels:Object.assign(kdl(0),dlMid)}),Bd('Topup',ser('gtu'),C.tu,{stack:'g',datalabels:Object.assign(kdl(0),dlMid)}),
@@ -1036,6 +1037,12 @@ function khkd(){
  kch('kc_scn',{data:{labels:scn.map(x=>x.n),datasets:[Bd('Net T10 (TH)',scn.map(()=>qD),'#9aa39e',{stack:'q',datalabels:Object.assign(kdl(0),dlMid)}),Bd('Net T11',scn.map(x=>x.n11),C.th,{stack:'q',datalabels:Object.assign(kdl(0),dlMid)}),Bd('Net T12',scn.map(x=>x.n12),'#59A14F',{stack:'q',datalabels:Object.assign(kdl(0),dlMid)}),
    L('KPI Net Q4',scn.map(()=>qK),C.red,{borderDash:[6,4],pointRadius:0,datalabels:{display:false}})]},options:{scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true}}}});
  S.asset=asv;S.pgd=pv;S.mon=mv;render();KH_BUILT=true}
+/* ô đề xuất QLKV: nhập trực tiếp, lưu trên trình duyệt này */
+function krec(mon){let j=0;document.querySelectorAll('#khs .sl').forEach(sl=>{const ac=[...sl.querySelectorAll('.ac')],nx=sl.querySelector('.nx');if(!ac.length&&!nx)return;
+ const k='kv105_rec_'+mon+'_'+(j++),box=document.createElement('div');box.className='rec';box.contentEditable='true';box.spellcheck=false;box.dataset.ph='✍️ Đề xuất / Recommend của QLKV – bấm vào đây để nhập';
+ try{box.innerHTML=localStorage.getItem(k)||''}catch(e){}
+ if(ac.length)ac[0].before(box);else nx.appendChild(box);ac.forEach(e=>e.remove());
+ box.addEventListener('input',()=>{try{if(box.textContent.trim())localStorage.setItem(k,box.innerHTML);else{box.innerHTML='';localStorage.removeItem(k)}}catch(e){}})})}
 /* scale slide 1280×720 vào khung */
 function kfit(){document.querySelectorAll('#khs .slw').forEach(w=>{const s=w.clientWidth/1280;w.style.height=(720*s)+'px';w.firstElementChild.style.transform=`scale(${s})`})}
 window.addEventListener('resize',()=>{if(document.body.classList.contains('kh'))kfit();if(KP.on)kshow()});
