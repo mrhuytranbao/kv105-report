@@ -1044,10 +1044,11 @@ if(!LATEST)add('',hd(`Mục tiêu ${mN} theo PGD`,'MT bottom-up chỉ lưu cho K
   <p class="ac">=> Chỉ đạt KPI ${QL} khi đồng thời đạt MT GNN BU <u>và</u> giữ %Rút + %RFW – đúng 2 trục Key 1–3 và Key 4–5.</p></div></div>`);
  /* ---------- Thông tin khác ---------- */
  add('',hd('Thông tin khác')+`<div class="pol">
-  ${box('Contest "Đua Net Q4"','<p>Điều kiện: RFW ≤ KPI. Chạy nhiều vượt nhiều – không giới hạn trần trong đánh giá cuối năm.</p>')}
-  ${box('Lịch','<p>Kick-off tháng: đầu tháng (02/11, 01/12). Checkpoint giữa tháng 15/'+(+TN.slice(5))+'.</p><p>Daily tracking 2 khung 13H – 17H.</p>')}
-  ${box('Field Visit','<p>100% báo cáo + hình ảnh gửi QLKV, chuẩn QTQĐ.</p>')}
-  ${box('Báo cáo','<p>Dashboard KPI cập nhật hằng tháng tại link này – TPGD theo dõi mục 5 (CSVH) và 7 (Action riêng PGD).</p>')}</div><div class="thx">Thank you !!!</div>`);
+  ${[['Contest "Đua Net Q4"','<p>Điều kiện: RFW ≤ KPI. Chạy nhiều vượt nhiều – không giới hạn trần trong đánh giá cuối năm.</p>'],
+     ['Lịch','<p>Kick-off tháng: đầu tháng (02/11, 01/12). Checkpoint giữa tháng 15/'+(+TN.slice(5))+'.</p><p>Daily tracking 2 khung 13H – 17H.</p>'],
+     ['Field Visit','<p>100% báo cáo + hình ảnh gửi QLKV, chuẩn QTQĐ.</p>'],
+     ['Báo cáo','<p>Dashboard KPI cập nhật hằng tháng tại link này – TPGD theo dõi mục 5 (CSVH) và 7 (Action riêng PGD).</p>']]
+    .map(([t,b],n)=>`<div class="bx"><b class="ed" data-ek="oth${n}t" data-ph="Tiêu đề">${t}</b><div class="ed" data-ek="oth${n}b" data-ph="Nội dung">${b}</div></div>`).join('')}</div><div class="thx">Thank you !!!</div>`);
  /* ---------- render ---------- */
  const N=SL.length;
  document.getElementById('khs').innerHTML=SL.map((s,i)=>`<div class="slw"><div class="sl ${s.cls}" data-i="${i}">${s.html}<div class="pg">KV 10.5 · KHKD ${mN}/${TN.slice(0,4)} · ${i+1}/${N}</div></div></div>`).join('');
