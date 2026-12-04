@@ -222,6 +222,7 @@ body.kh #khkd{display:block}
 .sl .scb{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mut);margin:-4px 0 8px}.sl .scb button{border:1px solid var(--g);background:#fff;color:var(--g);border-radius:6px;padding:3px 10px;font-weight:600;cursor:pointer;font-size:12.5px}
 #kov .scn input.si{border:none;background:none}#kov .scb{display:none}
 .ktool .ksel{font-weight:700;font-size:13.5px;margin-right:10px}.ktool .ksel select{margin-left:6px;padding:6px 10px;border:1px solid var(--g);border-radius:8px;font-weight:700;color:var(--g);background:#fff}
+.ktool .kpin{background:#fff!important;color:var(--g)!important;border:1px solid var(--g)!important}.ktool .kst{font-size:12.5px;font-weight:600;color:var(--g);margin-right:8px}
 </style>
 </head>
 <body>
@@ -295,7 +296,7 @@ body.kh #khkd{display:block}
 <div class="warnbox"><div class="ic">⚠️</div><div><b>Các Action trên là khuyến nghị tự động từ số liệu</b><p>PGD cần <u>bổ sung nhận định và Action theo thực tế</u> địa bàn, nhân sự – dùng báo cáo này làm cơ sở để lập Kế hoạch và phân tích, không thay thế đánh giá của Trưởng PGD.</p><small>Xếp theo mức cảnh báo. Phân nhóm lấy từ mục 6 (MT bottom-up so năng lực, %Rút/%RFW dự báo so TB KV). CSVH, RFW theo loại KH dùng 3–6 tháng gần nhất tới tháng phân tích.</small></div></div>
 </section>
 </main>
-<div id="khkd"><div class="ktool"><label class="ksel">KHKD tháng <select id="ksel" onchange="KSEL=+this.value;khkd();scrollTo(0,0)"></select></label><button onclick="KP.i=0;kpres(true)">▶ Trình chiếu</button><span>Phím ← → để chuyển slide · Esc để thoát · số liệu tự cập nhật theo dữ liệu tháng mới nhất</span></div><div id="khs"></div></div>
+<div id="khkd"><div class="ktool"><label class="ksel">KHKD tháng <select id="ksel" onchange="KSEL=+this.value;kbuild();scrollTo(0,0)"></select></label><button onclick="KP.i=0;kpres(true)">▶ Trình chiếu</button><button class="kpin" onclick="kpin()" title="Chế độ QLKV: lưu chỉnh sửa lên Google Sheet">🔑 QLKV</button><span id="kst" class="kst"></span><span>Phím ← → để chuyển slide · Esc để thoát · số liệu tự cập nhật theo dữ liệu tháng mới nhất</span></div><div id="khs"></div></div>
 <div id="dlw"><iframe id="dlf" title="Daily KPI"></iframe></div>
 <div id="dtw"><iframe id="dtf" title="Data"></iframe></div>
 <div id="kov"><div class="stage"></div><div class="zl" onclick="KP.i--;kshow()"></div><div class="zr" onclick="KP.i++;kshow()"></div><div class="ctl"><button onclick="KP.i--;kshow()">◀</button><span class="cnt"></span><button onclick="KP.i++;kshow()">▶</button><button onclick="kpres(false)">✕</button></div></div>
@@ -1065,11 +1066,28 @@ if(!LATEST)add('',hd(`Mục tiêu ${mN} theo PGD`,'MT bottom-up chỉ lưu cho K
  scnBind();
  const ks=document.getElementById('ksel');if(ks){ks.innerHTML=MON.map((t,i)=>i?`<option value="${i}">T${+nextMon(t).slice(5)}/${nextMon(t).slice(0,4)}${i===MON.length-1?' (mới nhất)':''}</option>`:'').reverse().join('');ks.value=iT0}
  S.asset=asv;S.pgd=pv;S.mon=mv;render();KH_BUILT=true}
+/* ===== Kho lưu KHKD: Google Sheet (Apps Script) dùng chung, fallback trình duyệt ===== */
+const KS_URL='';
+const KS={m:{},t:{},
+ lk(mon,key){const[t,...r]=key.split('_');return 'kv105_'+t+'_'+mon+(r.length?'_'+r.join('_'):'')},
+ pin(){try{return localStorage.getItem('kv105_pin')}catch(e){return null}},
+ get(mon,key){const c=KS.m[mon];if(c&&Object.prototype.hasOwnProperty.call(c,key))return c[key];try{return localStorage.getItem(KS.lk(mon,key))}catch(e){return null}},
+ set(mon,key,val){try{if(val==null)localStorage.removeItem(KS.lk(mon,key));else localStorage.setItem(KS.lk(mon,key),val)}catch(e){}
+  if(KS.m[mon])KS.m[mon][key]=val==null?'':val;
+  if(!KS_URL||!KS.pin())return;clearTimeout(KS.t[key]);KS.st('⏳ Đang lưu…');
+  KS.t[key]=setTimeout(()=>fetch(KS_URL,{method:'POST',body:JSON.stringify({mon:'T'+mon,key,value:val==null?'':val,pin:KS.pin()})}).then(r=>r.json()).then(o=>KS.st(o.ok?'☁️ Đã lưu lên Google Sheet':'⚠️ Sai mã QLKV – chưa lưu')).catch(()=>KS.st('⚠️ Mất kết nối – đã lưu tạm trên máy')),800)},
+ load(mon){if(!KS_URL){KS.st('💻 Đang lưu trên trình duyệt máy này');return Promise.resolve()}KS.st('⏳ Đang tải…');
+  return fetch(KS_URL+'?mon=T'+mon).then(r=>r.json()).then(o=>{KS.m[mon]=o||{};KS.st(KS.pin()?'☁️ Đồng bộ Google Sheet · QLKV':'☁️ Bản KHKD đã lưu')}).catch(()=>KS.st('⚠️ Không tải được Sheet – dùng bản trên máy'))},
+ sync(mon){if(!KS_URL||!KS.pin())return;try{Object.keys(localStorage).forEach(k=>{const m=k.match(/^kv105_(rec|ed|scn)_(\d{4}-\d{2})(?:_(.+))?$/);if(!m||m[2]!==mon)return;const key=m[1]+(m[3]?'_'+m[3]:''),c=KS.m[mon]||{};if(!Object.prototype.hasOwnProperty.call(c,key))KS.set(mon,key,localStorage.getItem(k))})}catch(e){}},
+ st(t){const e=document.getElementById('kst');if(e)e.textContent=t}};
+function kTN(){const i=KSEL==null?MON.length-1:KSEL;return nextMon(MON[i])}
+function kbuild(){return KS.load(kTN()).then(()=>{khkd();KS.sync(kTN())})}
+function kpin(){const p=prompt('Nhập mã QLKV để lưu chỉnh sửa KHKD lên Google Sheet (để trống = thoát chế độ QLKV):');if(p===null)return;try{if(p)localStorage.setItem('kv105_pin',p);else localStorage.removeItem('kv105_pin')}catch(e){}kbuild()}
 /* kịch bản dự phóng: sửa trực tiếp, Net tự tính */
 let SCX=null;
 const pnum=v=>{v=String(v).replace(/\s|tr/g,'');const p=v.includes('%');v=v.replace('%','').replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isNaN(n)?null:(p?n/100:n)};
-function scnLoad(){const k='kv105_scn_'+SCX.TN;try{const v=JSON.parse(localStorage.getItem(k));if(v&&v.length===3)return v}catch(e){}return SCX.def.map(x=>({...x}))}
-function scnSave(v){try{localStorage.setItem('kv105_scn_'+SCX.TN,JSON.stringify(v))}catch(e){}}
+function scnLoad(){try{const v=JSON.parse(KS.get(SCX.TN,'scn'));if(v&&v.length===3)return v}catch(e){}return SCX.def.map(x=>({...x}))}
+function scnSave(v){KS.set(SCX.TN,'scn',JSON.stringify(v))}
 function scnBind(){const tb=document.querySelector('#khs table.scn');if(!tb||!SCX)return;let V=scnLoad();const D0=SCX.DN0;
  const draw=(skip)=>{const ch=KCH['kc_scn'];tb.querySelectorAll('tr[data-i]').forEach(tr=>{const i=+tr.dataset.i,x=V[i];
    const val={g:fmt(x.g),r:pct(x.r),ra:fmt(D0*x.r),f:pct(x.f,2),fa:fmt(D0*x.f)};
@@ -1081,17 +1099,17 @@ function scnBind(){const tb=document.querySelector('#khs table.scn');if(!tb||!SC
  tb.querySelectorAll('input.si').forEach(inp=>{inp.addEventListener('change',()=>{const i=+inp.closest('tr').dataset.i,f=inp.dataset.f,n=pnum(inp.value);if(n==null){draw();return}
    const x=V[i];if(f==='g')x.g=n;else if(f==='r')x.r=n>=1?n/100:n;else if(f==='f')x.f=n>=1?n/100:n;else if(f==='ra')x.r=n/D0;else if(f==='fa')x.f=n/D0;scnSave(V);draw()});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()})});
- const rb=document.getElementById('scnReset');if(rb)rb.onclick=()=>{V=SCX.def.map(x=>({...x}));try{localStorage.removeItem('kv105_scn_'+SCX.TN)}catch(e){}draw()};
+ const rb=document.getElementById('scnReset');if(rb)rb.onclick=()=>{V=SCX.def.map(x=>({...x}));KS.set(SCX.TN,'scn',null);draw()};
  draw()}
 /* ô đề xuất QLKV: nhập trực tiếp, lưu trên trình duyệt này */
 function krec(mon){let j=0;document.querySelectorAll('#khs .sl').forEach(sl=>{const ac=[...sl.querySelectorAll('.ac')],nx=sl.querySelector('.nx');if(!ac.length&&!nx)return;
- const k='kv105_rec_'+mon+'_'+(j++),box=document.createElement('div');box.className='rec';box.contentEditable='true';box.spellcheck=false;box.dataset.ph='✍️ Đề xuất / Recommend của QLKV – bấm vào đây để nhập';
- try{box.innerHTML=localStorage.getItem(k)||''}catch(e){}
+ const k='rec_'+(j++),box=document.createElement('div');box.className='rec';box.contentEditable='true';box.spellcheck=false;box.dataset.ph='✍️ Đề xuất / Recommend của QLKV – bấm vào đây để nhập';
+ box.innerHTML=KS.get(mon,k)||'';
  if(ac.length)ac[0].before(box);else nx.appendChild(box);ac.forEach(e=>e.remove());
- box.addEventListener('input',()=>{try{if(box.textContent.trim())localStorage.setItem(k,box.innerHTML);else{box.innerHTML='';localStorage.removeItem(k)}}catch(e){}})});
- document.querySelectorAll('#khs .ed').forEach(el=>{const k='kv105_ed_'+mon+'_'+el.dataset.ek;el.contentEditable='true';el.spellcheck=false;
-  try{const v=localStorage.getItem(k);if(v!==null)el.innerHTML=v}catch(e){}
-  el.addEventListener('input',()=>{if(!el.textContent.trim())el.innerHTML='';try{localStorage.setItem(k,el.innerHTML)}catch(e){}})});
+ box.addEventListener('input',()=>{if(box.textContent.trim())KS.set(mon,k,box.innerHTML);else{box.innerHTML='';KS.set(mon,k,null)}})});
+ document.querySelectorAll('#khs .ed').forEach(el=>{const k='ed_'+el.dataset.ek;el.contentEditable='true';el.spellcheck=false;
+  {const v=KS.get(mon,k);if(v!==null&&v!==undefined)el.innerHTML=v}
+  el.addEventListener('input',()=>{if(!el.textContent.trim())el.innerHTML='';KS.set(mon,k,el.innerHTML)})});
  document.querySelectorAll('#khs .pe').forEach(b=>{const f=()=>b.classList.toggle('fill',[...b.querySelectorAll('.ed')].some(e=>e.textContent.trim()));f();b.addEventListener('input',f)})}
 /* scale slide 1280×720 vào khung */
 function kfit(){document.querySelectorAll('#khs .slw').forEach(w=>{const s=w.clientWidth/1280;w.style.height=(720*s)+'px';w.firstElementChild.style.transform=`scale(${s})`})}
@@ -1107,7 +1125,7 @@ function kpres(on){KP.on=on;const ov=document.getElementById('kov');ov.style.dis
 document.addEventListener('keydown',e=>{if(!KP.on)return;if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){KP.i++;kshow();e.preventDefault()}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){KP.i--;kshow();e.preventDefault()}else if(e.key==='Escape')kpres(false)});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&KP.on)kpres(false)});
 function setView(v){document.body.classList.toggle('kh',v==='kh');document.body.classList.toggle('dl',v==='dl');document.body.classList.toggle('dt',v==='dt');if(v==='dt'){const f=document.getElementById('dtf');if(!f.src)f.src='data.html?embed=1&v='+Math.floor(Date.now()/60000)}if(v==='dl'){const f=document.getElementById('dlf');if(!f.src)f.src='daily.html?embed=1&v='+Math.floor(Date.now()/60000)}document.querySelectorAll('#view button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- try{localStorage.setItem('kv105_view',v)}catch(e){}if(v==='kh'){if(!KH_BUILT)khkd();else kfit();scrollTo(0,0)}}
+ try{localStorage.setItem('kv105_view',v)}catch(e){}if(v==='kh'){if(!KH_BUILT)kbuild();else kfit();scrollTo(0,0)}}
 
 function unlock(){try{sessionStorage.setItem('kv105_ok',PH)}catch(e){}document.getElementById('gate').remove();render();document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>setView(b.dataset.v));let v='db';try{v=localStorage.getItem('kv105_view')||'db'}catch(e){}if(location.hash==='#daily')v='dl';if(location.hash==='#data')v='dt';if(v==='kh'||v==='dl'||v==='dt')setView(v)}
 (function(){let ok=false;try{ok=localStorage.getItem('kv105_ok')===PH}catch(e){}
