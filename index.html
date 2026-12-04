@@ -900,6 +900,7 @@ function khkd(){
  const NR=D.recs.filter(r=>r.t===TN),nsum=k=>NR.reduce((s,r)=>s+(r[k]||0),0),NB=Object.fromEntries(NR.map(r=>[r.p,r]));
  const SL=[];const add=(cls,html)=>SL.push({cls,html});
  const hd=(t,k)=>`<div class="sh"><h2 class="t">${t}</h2>${k?`<div class="kick">${k}</div>`:''}</div>`;
+ const hde=(id,t,k)=>`<div class="sh"><h2 class="t ed" data-ek="${id}h" data-ph="Tiêu đề">${t}</h2><div class="kick ed" data-ek="${id}k" data-ph="Mô tả">${k}</div></div>`;
  const box=(t,b,c='')=>`<div class="bx ${c}"><b>${t}</b>${b}</div>`;
  /* ---------- 1. Bìa ---------- */
  add('cover',`<div class="cv"><div class="cvl"><div class="tag0">KV 10.5 · Vùng Tây Nam Bộ 1</div><h1>KHKD THÁNG ${+TN.slice(5)} – ${TN.slice(0,4)}</h1><div class="by">QLKV Trần Bảo Huy · Kick-off ${mN} với Trưởng PGD</div>
@@ -1012,8 +1013,8 @@ function khkd(){
   {n:'+',t:'Doanh thu BH – MB',s:`BH QĐ ${pct(ht(A.bh,A.mt_bh),0)} MT · ĐL ${pct(ht(A.bh_dl,A.mt_bh_dl),0)} · Mở TK ${pct(ht(A.motk,A.mt_motk),0)}`,a:['Chuyển dịch BH tự nguyện sang BH độc lập (×3 hệ số quy đổi).','100% KHM được tư vấn mở TK MB; tối ưu % KPI nạp rút.'],m:'BH quy đổi; % HT BH ĐL; Mở TK MB',p:bt.filter(x=>ht(x.dl,x.mdl)!=null&&ht(x.dl,x.mdl)<.5).map(x=>x.c)}];
  const kid=k=>k.n==='+'?'x':k.n;
  const kcard=k=>`<div class="key"><div class="kn">${k.n}</div><h3 class="ed" data-ek="key${kid(k)}t" data-ph="Tên Key">${k.t}</h3><div class="ks ed" data-ek="key${kid(k)}s" data-ph="Hiện trạng">${mT}: ${k.s}</div><div class="ed eu" data-ek="key${k.n==='+'?'x':k.n}a" data-ph="Hành động Key"><ul>${k.a.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="km ed" data-ek="key${k.n==='+'?'x':k.n}m" data-ph="Đo bằng"><b>Đo bằng:</b> ${k.m}</div><div class="kp ed" data-ek="key${k.n==='+'?'x':k.n}p" data-ph="PGD trọng điểm"><b>PGD trọng điểm:</b> ${k.p.length?k.p.map(ksh).join(', '):'Toàn KV'}</div></div>`;
- add('',hd(`KHHD ${mN} – bám 5 Key Q4 (1/2)`,'Key cố định áp dụng 100% PGD · PGD trọng điểm tự chọn từ số liệu '+mT)+`<div class="keys">${K.slice(0,3).map(kcard).join('')}</div>`);
- add('',hd(`KHHD ${mN} – bám 5 Key Q4 (2/2)`,'Deadline: triển khai từ kick-off · checkpoint giữa tháng 15/'+(+TN.slice(5)))+`<div class="keys">${K.slice(3).map(kcard).join('')}</div>`);
+ add('',hde('kh1',`KHHD ${mN} – bám 5 Key Q4 (1/2)`,'Key cố định áp dụng 100% PGD · PGD trọng điểm tự chọn từ số liệu '+mT)+`<div class="keys">${K.slice(0,3).map(kcard).join('')}</div>`);
+ add('',hde('kh2',`KHHD ${mN} – bám 5 Key Q4 (2/2)`,'Deadline: triển khai từ kick-off · checkpoint giữa tháng 15/'+(+TN.slice(5)))+`<div class="keys">${K.slice(3).map(kcard).join('')}</div>`);
  /* ---------- 14+. Action riêng PGD ---------- */
  const trs=[...document.querySelectorAll('#actB tr')].slice(1),pages=[];let cur=[],len=0;
  trs.forEach(r=>{const n=Math.max(r.cells[2]?r.cells[2].innerText.length:0,r.cells[3]?r.cells[3].innerText.length:0)+120;if(cur.length&&len+n>2000){pages.push(cur);cur=[];len=0}cur.push(r.outerHTML);len+=n});if(cur.length)pages.push(cur);
