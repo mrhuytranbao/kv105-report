@@ -210,6 +210,7 @@ body.kh #khkd{display:block}
 .sl .g2r.sc2{margin-top:16px;grid-template-columns:1.3fr 1fr}
 .sl .nx p{font-size:16px}
 .sl .kt2.mt td:nth-child(2),.sl .kt2.mt th:nth-child(2){text-align:left}.sl .kt2.mt td:first-child{white-space:nowrap}
+.rv div{margin:3px 0}.rv .topg{display:block;background:#fdecea;border-left:3px solid #c0392b;padding:4px 8px;border-radius:4px;color:#7b241c;font-weight:600}
 </style>
 </head>
 <body>
@@ -448,7 +449,7 @@ const last=a=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return nu
 const prev=a=>{let n=0;for(let i=a.length-1;i>=0;i--)if(a[i]!=null){if(n)return a[i];n++}return null};
 const chg=(a)=>{const l=last(a),p=prev(a);return l==null||p==null||!p?null:(l-p)/Math.abs(p)};
 const arrow=v=>v==null?'':(v>=0?'▲ ':'▼ ')+pct(Math.abs(v),0);
-const cm=(s,a,t)=>`<div>📌 ${s}</div>${t?`<div>📈 ${t}</div>`:''}<div class="a">➜ ${a}</div>`;
+const cm=(s,a,t)=>`<div>📌 ${s}</div>${t?`<div>📈 ${t}</div>`:''}`;
 const hit=(th,mt,inv)=>{const r=ht(th,mt,inv);return r==null?'chưa có MT':(r>=1?`đạt ${pct(r,0)} MT 🟢`:`chỉ đạt ${pct(r,0)} MT 🔴`)};
 /* trend: hồi quy tuyến tính trên các điểm có số (tối đa 6), slope tương đối/tháng */
 function trend(a,n=6,pp){const pts=a.map((v,i)=>[i,v]).filter(p=>p[1]!=null).slice(-n);
@@ -739,7 +740,7 @@ function s7(){
  document.getElementById('acT').textContent='Tháng '+(+t.slice(5))+'/'+t.slice(0,4);
  const kvA=fn=>avg(win('KV',i,3,fn));
  const K={rfwk:kvA(a=>a.rfwk),rfwv:kvA(a=>a.rfwv),rfwt:kvA(a=>a.rfwt),rfw4:kvA(a=>a.rfw4),l2s:kvA(a=>a.l2s)};
- let h='<tr><th style="width:250px">PGD</th><th style="width:170px">Nhóm (mục 6)</th><th style="width:330px">Chỉ dấu so TB KV</th><th>Key ưu tiên (tối đa 3)</th></tr>';
+ let h='<tr><th style="width:250px">PGD</th><th style="width:170px">Nhóm (mục 6)</th><th>Review chỉ số – KPI tạo Net (GNN · Rút · RFW) xếp theo GAP lớn nhất</th></tr>';
  const rows=members(S.pgd).map(c=>({c,a:agg(t,c),g:G[c]})).filter(x=>x.a&&x.a.gnn!=null&&x.g);
  rows.sort((x,y)=>y.g.grp.sev-x.g.grp.sev);
  rows.forEach(({c,a,g})=>{const b=g.bu,TH=g.TH,sig=[],act=[];
@@ -755,17 +756,22 @@ function s7(){
   const ty=[['KHM',avg(win(c,i,3,x=>x.rfwk)),K.rfwk],['Vay lại',avg(win(c,i,3,x=>x.rfwv)),K.rfwv],['Topup',avg(win(c,i,3,x=>x.rfwt)),K.rfwt],['4W',avg(win(c,i,3,x=>x.rfw4)),K.rfw4]]
    .filter(x=>x[1]!=null&&x[2]).map(x=>[...x,x[1]/x[2]]).sort((p,q)=>q[3]-p[3]);const hiTy=ty.filter(x=>x[3]>1.2);
   /* chỉ dấu */
-  if(g.isNew)sig.push(`PGD mới ${b.age} tháng – chênh GNN ${pct(g.gp,0)}`);
-  else if(g.g)sig.push(`Chênh GNN ${pct(g.gp,0)} (TB ${pct(TH.SG.m,0)}): thiếu ${fmt(g.gap)} tr/tháng`);
-  if(!g.isNew&&g.r)sig.push(`%Rút DB ${pct(b.rut)} (TB ${pct(TH.SR.m)})${b.s4>=.3?', DN 4W '+pct(b.s4,0):''}`);
-  if(!g.isNew&&g.f)sig.push(`%RFW DB ${pct(b.rfw)} (TB ${pct(TH.SF.m)})${hiTy.length?' · cao nhất RFW '+hiTy[0][0]+' '+pct(hiTy[0][1]):''}`);
+  const nb=D.recs.find(r=>r.t===nextMon(t)&&r.p===c)||{},mtr=nb.mt_rfw!=null?nb.mt_rfw:TH.SF.m,dn=b.dn||0;
+  const sg=v=>(v>0?'+':'−')+fmt(Math.abs(v))+' tr';
+  const drv=[];
+  if(g.isNew)drv.push({k:'GNN',gap:Math.max(g.gap||0,0),x:`PGD mới ${b.age} tháng – GNN DB ${fmt(g.fc)} vs MT BU ${fmt(b.bu)} tr (chênh ${pct(g.gp,0)})`});
+  else drv.push({k:'GNN',gap:g.gap||0,x:`GNN DB ${fmt(g.fc)} vs MT BU ${fmt(b.bu)} tr → ${(g.gap||0)>0?'thiếu':'dư'} <b>${fmt(Math.abs(g.gap||0))} tr</b> (${(g.gp||0)>=0?'+':''}${pct(g.gp||0,0)} so năng lực; TB KV ${pct(TH.SG.m,0)})`});
+  if(!g.isNew){const gr=dn*(b.rut-TH.SR.m);drv.push({k:'Rút',gap:gr,x:`%Rút DB ${pct(b.rut)} vs TB KV ${pct(TH.SR.m)} → ${gr>0?'cao hơn':'thấp hơn'} <b>${sg(gr)}</b> Rút/tháng${b.s4>=.3?' · DN 4W '+pct(b.s4,0):''}`});
+   const gf=dn*(b.rfw-mtr);drv.push({k:'RFW',gap:gf,x:`%RFW DB ${pct(b.rfw)} vs KPI HO ${pct(mtr)} → ${gf>0?'vượt':'trong'} MT <b>${sg(gf)}</b>/tháng${hiTy.length?' · RFW cao nhất: '+hiTy.slice(0,2).map(x=>x[0]+' '+pct(x[1])).join(', '):''}`})}
+  drv.sort((p,q)=>q.gap-p.gap);
+  drv.forEach((d,j)=>sig.push(j===0&&d.gap>0?`<span class="topg">🎯 GAP lớn nhất – ${d.k}: ${d.x}</span>`:`${d.gap>0?'🔴':'🟢'} ${d.k}: ${d.x}`));
   const CD=csDiag(c,i);{const tf=trend(win(c,i,6,x=>div(x.f2s_ho,x.form_ho)),6,1),t2=trend(win(c,i,6,x=>x.cs_kn2),6,1),tl=trend(win(c,i,6,x=>x.cs_lh),6,1),dn=[t2.dir<0?'Kết nối 2':'',tl.dir<0?'Liên hệ được':''].filter(Boolean);
    CD.bad=!!(CD.ok&&tf.dir<0&&dn.length);
    if(CD.bad){const v=CD.v;CD.wk=['F2S HO giảm '+pct(CD.f)+' (TB KV '+pct(CD.fK)+')'];CD.dx=`${dn.join(', ')} giảm cùng F2S (Kết nối 2 ${pct(v.kn2,0)}, Liên hệ được ${pct(v.lh,0)})`;
     CD.key=`Rà CSVH đơn HO: gọi lại lần 2 trong 24h cho 100% đơn chưa liên hệ được, đổi khung giờ gọi (11h–13h, 17h–20h) + Zalo song song; mục tiêu Kết nối 2 ≥ 90%, Liên hệ được ≥ 70% (hiện ${pct(v.kn2,0)} / ${pct(v.lh,0)}).`}}
   if(CD.bad){const j=cs.indexOf('đơn HO (F2S giảm)');if(j>=0)cs.splice(j,1)}
-  if(cs.length)sig.push('CSVH giảm: '+cs.join(', '));
- if(CD.bad)sig.push(`Phễu CSVH HO (${CD.wk.join(', ')}): ${CD.dx}`);
+  if(cs.length)sig.push('• CSVH giảm: '+cs.join(', '));
+ if(CD.bad)sig.push(`• Phễu CSVH HO (${CD.wk.join(', ')}): ${CD.dx}`);
   /* Key ưu tiên theo nhóm */
   const src=`GN KHM ${fmt(b.khm)} tr – GN Vay lại ${fmt(b.vl)} tr – GN Topup ${fmt(b.tu)} tr`;
   if(g.isNew){const B=newBench(c,t);
@@ -784,7 +790,7 @@ function s7(){
   if(ptdtSurge)R.push({w:1.5,x:'Form PTDT tăng đột biến: ưu tiên đơn tiềm năng.'});
   R.sort((p,q)=>q.w-p.w);R.forEach(r=>act.push(r.x));
   if(!act.length)act.push('Duy trì nhịp hiện tại; chia sẻ cách làm cho PGD nhóm cảnh báo.');
-  h+=`<tr><td><b>${META[c].full}</b><div class="sig">${b.age} tháng tuổi · GNN DB ${fmt(g.fc)} ± ${fmt(g.sd)}</div></td><td><span class="tag ${g.grp.cls}">${g.grp.label}</span></td><td class="sig">${sig.length?sig.map(x=>'• '+x).join('<br>'):'Các chỉ số trong biên độ KV'}</td><td><ol class="acts">${act.slice(0,3).map(x=>'<li>'+x+'</li>').join('')}</ol></td></tr>`});
+  h+=`<tr><td><b>${META[c].full}</b><div class="sig">${b.age} tháng tuổi · GNN DB ${fmt(g.fc)} ± ${fmt(g.sd)}</div></td><td><span class="tag ${g.grp.cls}">${g.grp.label}</span></td><td class="sig rv">${sig.map(x=>'<div>'+x+'</div>').join('')}</td></tr>`});
  document.getElementById('actB').innerHTML=h}
 
 const age=c=>ageM(c,S.mon);
