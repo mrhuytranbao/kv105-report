@@ -296,7 +296,7 @@ body.kh #khkd{display:block}
 <div class="warnbox"><div class="ic">⚠️</div><div><b>Các Action trên là khuyến nghị tự động từ số liệu</b><p>PGD cần <u>bổ sung nhận định và Action theo thực tế</u> địa bàn, nhân sự – dùng báo cáo này làm cơ sở để lập Kế hoạch và phân tích, không thay thế đánh giá của Trưởng PGD.</p><small>Xếp theo mức cảnh báo. Phân nhóm lấy từ mục 6 (MT bottom-up so năng lực, %Rút/%RFW dự báo so TB KV). CSVH, RFW theo loại KH dùng 3–6 tháng gần nhất tới tháng phân tích.</small></div></div>
 </section>
 </main>
-<div id="khkd"><div class="ktool"><label class="ksel">KHKD tháng <select id="ksel" onchange="KSEL=+this.value;kbuild();scrollTo(0,0)"></select></label><button onclick="KP.i=0;kpres(true)">▶ Trình chiếu</button><button class="kpin" onclick="kpin()" title="Chế độ QLKV: lưu chỉnh sửa lên Google Sheet">🔑 QLKV</button><span id="kst" class="kst"></span><span>Phím ← → để chuyển slide · Esc để thoát · số liệu tự cập nhật theo dữ liệu tháng mới nhất</span></div><div id="khs"></div></div>
+<div id="khkd"><div class="ktool"><label class="ksel">KHKD tháng <select id="ksel" onchange="KSEL=+this.value;kbuild();scrollTo(0,0)"></select></label><button onclick="KP.i=0;kpres(true)">▶ Trình chiếu</button><span id="kst" class="kst"></span><span>Phím ← → để chuyển slide · Esc để thoát · số liệu tự cập nhật theo dữ liệu tháng mới nhất</span></div><div id="khs"></div></div>
 <div id="dlw"><iframe id="dlf" title="Daily KPI"></iframe></div>
 <div id="dtw"><iframe id="dtf" title="Data"></iframe></div>
 <div id="kov"><div class="stage"></div><div class="zl" onclick="KP.i--;kshow()"></div><div class="zr" onclick="KP.i++;kshow()"></div><div class="ctl"><button onclick="KP.i--;kshow()">◀</button><span class="cnt"></span><button onclick="KP.i++;kshow()">▶</button><button onclick="kpres(false)">✕</button></div></div>
@@ -1076,7 +1076,7 @@ const KS={m:{},t:{},
   if(KS.m[mon])KS.m[mon][key]=val==null?'':val;
   if(!KS_URL||!KS.pin())return;clearTimeout(KS.t[key]);KS.st('⏳ Đang lưu…');
   KS.t[key]=setTimeout(()=>fetch(KS_URL,{method:'POST',body:JSON.stringify({mon:'T'+mon,key,value:val==null?'':val,pin:KS.pin()})}).then(r=>r.json()).then(o=>KS.st(o.ok?'☁️ Đã lưu lên Google Sheet':'⚠️ Sai mã QLKV – chưa lưu')).catch(()=>KS.st('⚠️ Mất kết nối – đã lưu tạm trên máy')),800)},
- load(mon){if(!KS_URL){KS.st('💻 Đang lưu trên trình duyệt máy này');return Promise.resolve()}KS.st('⏳ Đang tải…');
+ load(mon){if(!KS_URL){KS.st('💾 Tự lưu theo tháng KHKD');return Promise.resolve()}KS.st('⏳ Đang tải…');
   return fetch(KS_URL+'?mon=T'+mon).then(r=>r.json()).then(o=>{KS.m[mon]=o||{};KS.st(KS.pin()?'☁️ Đồng bộ Google Sheet · QLKV':'☁️ Bản KHKD đã lưu')}).catch(()=>KS.st('⚠️ Không tải được Sheet – dùng bản trên máy'))},
  sync(mon){if(!KS_URL||!KS.pin())return;try{Object.keys(localStorage).forEach(k=>{const m=k.match(/^kv105_(rec|ed|scn)_(\d{4}-\d{2})(?:_(.+))?$/);if(!m||m[2]!==mon)return;const key=m[1]+(m[3]?'_'+m[3]:''),c=KS.m[mon]||{};if(!Object.prototype.hasOwnProperty.call(c,key))KS.set(mon,key,localStorage.getItem(k))})}catch(e){}},
  st(t){const e=document.getElementById('kst');if(e)e.textContent=t}};
