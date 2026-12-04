@@ -1056,7 +1056,7 @@ function khkd(){
  kch('kc_rfw',{data:{labels:LB,datasets:[L('%RFW',ser('rfw'),C.tot,{datalabels:Object.assign(kdl(2,1),dlTop)}),L('2W',ser('rfw2'),C.w2,{datalabels:Object.assign(kdl(1,1),dlTop,{color:C.w2})}),L('4W',ser('rfw4'),C.w4,{datalabels:Object.assign(kdl(1,1),dlBot,{color:C.w4})}),
    L('MT HO',ser('mt_rfw'),C.red,{borderDash:[6,4],pointRadius:0,datalabels:{display:false}}),L('TLT',ser('tlt'),'#e67e22',{yAxisID:'y1',borderDash:[3,3],datalabels:Object.assign(kdl(1,1),dlTop,{color:'#c0661a'})})]},
    options:{scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:v=>pct(v,1)}},y1:{position:'right',beginAtZero:true,grid:{display:false},ticks:{callback:v=>pct(v,0)}}}}});
- kch('kc_scn',{data:{labels:scn.map(x=>x.n),datasets:[Bd('Lũy kế TH Q4',scn.map(()=>qD),'#9aa39e',{stack:'q',datalabels:Object.assign(kdl(0),dlMid)}),Bd('Net '+mN,scn.map(x=>x.n11),C.th,{stack:'q',datalabels:Object.assign(kdl(0),dlMid)})].concat(left>=2?[Bd('Net T'+(+nextMon(TN).slice(5)),scn.map(x=>x.n12),'#59A14F',{stack:'q',datalabels:Object.assign(kdl(0),dlMid)})]:[]).concat([
+ kch('kc_scn',{data:{labels:scn.map(x=>x.n),datasets:qM.filter(t=>MON.includes(t)).map((t,j)=>Bd('Net T'+(+t.slice(5))+' (TH)',scn.map(()=>agg(t,'KV').net),['#b9c1bc','#8e9892'][j%2],{stack:'q',datalabels:Object.assign(kdl(0),dlMid)})).concat([Bd('Net '+mN+' (kịch bản)',scn.map(x=>x.n11),C.th,{stack:'q',datalabels:Object.assign(kdl(0),dlMid)})]).concat(left>=2?[Bd('Net T'+(+nextMon(TN).slice(5)),scn.map(x=>x.n12),'#59A14F',{stack:'q',datalabels:Object.assign(kdl(0),dlMid)})]:[]).concat([
    L('KPI Net Q4',scn.map(()=>qK),C.red,{borderDash:[6,4],pointRadius:0,datalabels:{display:false}})])},options:{scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true}}}});
  scnBind();
  S.asset=asv;S.pgd=pv;S.mon=mv;render();KH_BUILT=true}
@@ -1072,7 +1072,7 @@ function scnBind(){const tb=document.querySelector('#khs table.scn');if(!tb||!SC
    const n11=x.g-D0*(x.r+x.f),n12=x.g-(D0+n11)*(x.r+x.f),q=SCX.qD+n11+(SCX.left>=2?n12:0),h1=ht(n11,SCX.mt11),hq=ht(q,SCX.qK);
    tr.querySelector('.n11').innerHTML='<b>'+fmt(n11)+'</b>';const c1=tr.querySelector('.h11');c1.className='o h11 h'+kst(h1);c1.textContent=pct(h1,0);
    tr.querySelector('.n12').textContent=fmt(n12);tr.querySelector('.q').innerHTML='<b>'+fmt(q)+'</b>';const c2=tr.querySelector('.hq');c2.className='o hq h'+kst(hq);c2.textContent=pct(hq,0);
-   if(ch){ch.data.datasets[1].data[i]=n11;if(SCX.left>=2)ch.data.datasets[2].data[i]=n12}});if(ch)ch.update('none')};
+   if(ch){const ds=ch.data.datasets,k=ds.findIndex(d=>/kịch bản/.test(d.label));if(k>=0)ds[k].data[i]=n11;if(SCX.left>=2&&ds[k+1]&&ds[k+1].type!=='line')ds[k+1].data[i]=n12}});if(ch)ch.update('none')};
  tb.querySelectorAll('input.si').forEach(inp=>{inp.addEventListener('change',()=>{const i=+inp.closest('tr').dataset.i,f=inp.dataset.f,n=pnum(inp.value);if(n==null){draw();return}
    const x=V[i];if(f==='g')x.g=n;else if(f==='r')x.r=n>=1?n/100:n;else if(f==='f')x.f=n>=1?n/100:n;else if(f==='ra')x.r=n/D0;else if(f==='fa')x.f=n/D0;scnSave(V);draw()});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()})});
