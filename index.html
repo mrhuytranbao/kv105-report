@@ -213,6 +213,11 @@ body.kh #khkd{display:block}
 .rv div{margin:3px 0}.rv .topg{display:block;background:#fdecea;border-left:3px solid #c0392b;padding:4px 8px;border-radius:4px;color:#7b241c;font-weight:600}
 .sl .rec{min-height:70px;border:2px dashed #b8d8c4;border-radius:8px;padding:8px 12px;margin-top:6px;color:var(--g);font-weight:600;line-height:1.5;outline:none;background:#f6fbf8;cursor:text}.sl .rec:focus{border-color:var(--g);background:#fff}.sl .rec:empty::before{content:attr(data-ph);color:#9aa39e;font-weight:400}#kov .rec:empty{display:none}#kov .rec{border-style:solid;cursor:default}
 .sl .trd{color:#1d2a24;font-size:14.5px;line-height:1.5;border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}.sl .trd>div{margin-left:2px}
+.sl .pol8{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:14px;flex:1;min-height:0;max-height:560px}.sl .pe{display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.sl .ed{outline:none;border-radius:6px;cursor:text}.sl .ed:hover{box-shadow:0 0 0 1px #cfe3d6}.sl .ed:focus{background:#fff;box-shadow:0 0 0 2px #b8d8c4}.sl .ed:empty::before{content:attr(data-ph);color:#9aa39e;font-weight:400}
+.sl .et{font-size:18px;font-weight:700;color:var(--g);min-height:26px}.sl .eb{font-size:14.5px;line-height:1.5;flex:1}.sl .eb p{margin:0 0 6px}
+.sl .pe:not(.fill){border-top-color:#cfe3d6;border-style:dashed}#kov .pe:not(.fill){visibility:hidden}#kov .ed:empty{display:none}
+.sl .keys{flex:0 0 auto;align-items:start}.sl .key .km{margin-top:8px}.sl .key .eu ul{margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -981,12 +986,12 @@ function khkd(){
   ${KT(['BH quy đổi',ser('bh')],['BH độc lập',ser('bh_dl')],['Nạp rút MB',ser('naprut')])}
   <p class="ac">=> Chuyển dịch BH tự nguyện sang BH độc lập để ×3 hệ số; mỗi PGD tối thiểu đạt MT ĐL ${mN}.</p>
   <p class="ac">=> Mở TK MB gắn quy trình giải ngân KHM (100% KHM được tư vấn mở TK).</p></div></div>`);
- /* ---------- 10. Chính sách ---------- */
- add('',hd(`Chính sách ${mN}`,'Giữ nguyên chính sách đang áp dụng – không có thay đổi mới')+`<div class="pol">
-  ${box('SP 2W','<p>Ưu tiên gói 5,4% với HĐ > 62% LTV; còn lại 100% bán tính năng HKTT.</p><p>Chuyển đổi KH đang vay sang gói 5,4% tại quầy.</p>')}
-  ${box('SP 4W','<p>Gốc lãi ≥ 36 tháng ưu tiên 1, gói 3,6% ưu tiên 2.</p><p>Tối đa 62% LTV – vượt phải xin ngoại lệ QLKV; HĐMM 4W giảm ~10% LTV max.</p>')}
-  ${box('RFW','<p>Combo HKTT + Ân hạn theo dữ liệu QLKV (GTKV).</p><p>Thu hồi HVS 100%/PGD; kiểm soát 100% HĐ có HKTT cuối ngày.</p>')}
-  ${box('SP trọng điểm','<p>X6, PN, gói 5,4%, KHQL UD – tận dụng tips & rule.</p><p>Convert đúng chân dung KH Phụ nữ kinh doanh (luồng duyệt TPGD).</p>')}</div>`);
+ /* ---------- 10. Chính sách: 8 ô sửa trực tiếp (4 ô mặc định + 4 ô trống) ---------- */
+ const POL=[['SP 2W','<p>Ưu tiên gói 5,4% với HĐ > 62% LTV; còn lại 100% bán tính năng HKTT.</p><p>Chuyển đổi KH đang vay sang gói 5,4% tại quầy.</p>'],
+  ['SP 4W','<p>Gốc lãi ≥ 36 tháng ưu tiên 1, gói 3,6% ưu tiên 2.</p><p>Tối đa 62% LTV – vượt phải xin ngoại lệ QLKV; HĐMM 4W giảm ~10% LTV max.</p>'],
+  ['RFW','<p>Combo HKTT + Ân hạn theo dữ liệu QLKV (GTKV).</p><p>Thu hồi HVS 100%/PGD; kiểm soát 100% HĐ có HKTT cuối ngày.</p>'],
+  ['SP trọng điểm','<p>X6, PN, gói 5,4%, KHQL UD – tận dụng tips & rule.</p><p>Convert đúng chân dung KH Phụ nữ kinh doanh (luồng duyệt TPGD).</p>'],['',''],['',''],['',''],['','']];
+ add('',hd(`Chính sách ${mN}`,'Bấm vào ô để sửa trực tiếp · ô trống tự ẩn khi trình chiếu')+`<div class="pol8">${POL.map(([t,b],n)=>`<div class="bx pe"><div class="ed et" data-ek="pol${n}t" data-ph="Chính sách mới – tên / SP">${t}</div><div class="ed eb" data-ek="pol${n}b" data-ph="Nội dung chính · map Key KV">${b}</div></div>`).join('')}</div>`);
  /* ---------- 11. MT theo PGD ---------- */
  const mrow=ORD.map(c=>{const g=G[c]||{},b=g.bu||{},n=NB[c]||{};return `<tr><td>${ksh(c)}</td><td>${g.grp?`<span class="tag ${g.grp.cls}">${g.grp.label}</span>`:''}</td><td>${fmt(n.mt_net)}</td><td>${fmt(n.mt_gnn)}</td><td><b>${fmt(b.bu)}</b></td><td>${fmt(g.fc)}</td><td class="${g.gp>.2?'dn':''}">${g.gp!=null?(g.gp>0?'+':'')+pct(g.gp,0):'–'}</td><td>${fmt(b.khm)}</td><td>${fmt(b.vl)}</td><td>${fmt(b.tu)}</td><td>${fmt(n.mt_khm)}</td><td>${fmt(n.mt_bh_tn!=null?n.mt_bh_tn+3*(n.mt_bh_dl||0):null)}</td><td>${fmt(n.mt_motk)}</td><td>${fmt(n.mt_naprut)}</td></tr>`}).join('');
  const sb=k=>D.bu.filter(r=>META[r.p]).reduce((s,r)=>s+(r[k]||0),0);
@@ -1005,7 +1010,7 @@ function khkd(){
   {n:'4',t:'Khai thác KHQL',s:`GNN KHQL ${fmt(A.gkhql)} tr – ${pct(ht(A.gkhql,A.mt_gkhql),0)} MT`,a:['Data Inactive phân bổ chéo, gọi tệp theo phân bổ QLKV hằng tháng.','Chuyển dịch GNN MyF88 sang Topup tại quầy, bán chéo BH + Combo HKTT, ân hạn.'],m:'GN Topup tại quầy; tỷ lệ chuyển đổi tệp Inactive',p:pQ},
   {n:'5',t:'Năng suất – CSVH – KHM',s:`KHM ${pct(ht(A.khm,A.mt_khm),0)} MT · F2S HO ${pct(fH)} · Liên hệ được ${pct(A.cs_lh,0)}`,a:['80% vận hành vào chăm đơn, ≥ 50 đơn/NS/ngày; gọi lại lần 2 trong 24h.','Chia chỉ tiêu nguồn GN / SL đơn đến CVKD; Daily tracking 2 khung giờ; Trade + Livestream đầu tháng.'],m:'Đơn/NS/ngày; Kết nối 2 ≥ 90%; Liên hệ được ≥ 70%; F2S HO',p:[...new Set([...pC,...pK])]},
   {n:'+',t:'Doanh thu BH – MB',s:`BH QĐ ${pct(ht(A.bh,A.mt_bh),0)} MT · ĐL ${pct(ht(A.bh_dl,A.mt_bh_dl),0)} · Mở TK ${pct(ht(A.motk,A.mt_motk),0)}`,a:['Chuyển dịch BH tự nguyện sang BH độc lập (×3 hệ số quy đổi).','100% KHM được tư vấn mở TK MB; tối ưu % KPI nạp rút.'],m:'BH quy đổi; % HT BH ĐL; Mở TK MB',p:bt.filter(x=>ht(x.dl,x.mdl)!=null&&ht(x.dl,x.mdl)<.5).map(x=>x.c)}];
- const kcard=k=>`<div class="key"><div class="kn">${k.n}</div><h3>${k.t}</h3><div class="ks">${mT}: ${k.s}</div><ul>${k.a.map(x=>`<li>${x}</li>`).join('')}</ul><div class="km"><b>Đo bằng:</b> ${k.m}</div><div class="kp"><b>PGD trọng điểm:</b> ${k.p.length?k.p.map(ksh).join(', '):'Toàn KV'}</div></div>`;
+ const kcard=k=>`<div class="key"><div class="kn">${k.n}</div><h3>${k.t}</h3><div class="ks">${mT}: ${k.s}</div><div class="ed eu" data-ek="key${k.n==='+'?'x':k.n}a" data-ph="Hành động Key"><ul>${k.a.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="km ed" data-ek="key${k.n==='+'?'x':k.n}m" data-ph="Đo bằng"><b>Đo bằng:</b> ${k.m}</div><div class="kp ed" data-ek="key${k.n==='+'?'x':k.n}p" data-ph="PGD trọng điểm"><b>PGD trọng điểm:</b> ${k.p.length?k.p.map(ksh).join(', '):'Toàn KV'}</div></div>`;
  add('',hd(`KHHD ${mN} – bám 5 Key Q4 (1/2)`,'Key cố định áp dụng 100% PGD · PGD trọng điểm tự chọn từ số liệu '+mT)+`<div class="keys">${K.slice(0,3).map(kcard).join('')}</div>`);
  add('',hd(`KHHD ${mN} – bám 5 Key Q4 (2/2)`,'Deadline: triển khai từ kick-off · checkpoint giữa tháng 15/'+(+TN.slice(5)))+`<div class="keys">${K.slice(3).map(kcard).join('')}</div>`);
  /* ---------- 14+. Action riêng PGD ---------- */
@@ -1052,7 +1057,11 @@ function krec(mon){let j=0;document.querySelectorAll('#khs .sl').forEach(sl=>{co
  const k='kv105_rec_'+mon+'_'+(j++),box=document.createElement('div');box.className='rec';box.contentEditable='true';box.spellcheck=false;box.dataset.ph='✍️ Đề xuất / Recommend của QLKV – bấm vào đây để nhập';
  try{box.innerHTML=localStorage.getItem(k)||''}catch(e){}
  if(ac.length)ac[0].before(box);else nx.appendChild(box);ac.forEach(e=>e.remove());
- box.addEventListener('input',()=>{try{if(box.textContent.trim())localStorage.setItem(k,box.innerHTML);else{box.innerHTML='';localStorage.removeItem(k)}}catch(e){}})})}
+ box.addEventListener('input',()=>{try{if(box.textContent.trim())localStorage.setItem(k,box.innerHTML);else{box.innerHTML='';localStorage.removeItem(k)}}catch(e){}})});
+ document.querySelectorAll('#khs .ed').forEach(el=>{const k='kv105_ed_'+mon+'_'+el.dataset.ek;el.contentEditable='true';el.spellcheck=false;
+  try{const v=localStorage.getItem(k);if(v!==null)el.innerHTML=v}catch(e){}
+  el.addEventListener('input',()=>{if(!el.textContent.trim())el.innerHTML='';try{localStorage.setItem(k,el.innerHTML)}catch(e){}})});
+ document.querySelectorAll('#khs .pe').forEach(b=>{const f=()=>b.classList.toggle('fill',[...b.querySelectorAll('.ed')].some(e=>e.textContent.trim()));f();b.addEventListener('input',f)})}
 /* scale slide 1280×720 vào khung */
 function kfit(){document.querySelectorAll('#khs .slw').forEach(w=>{const s=w.clientWidth/1280;w.style.height=(720*s)+'px';w.firstElementChild.style.transform=`scale(${s})`})}
 window.addEventListener('resize',()=>{if(document.body.classList.contains('kh'))kfit();if(KP.on)kshow()});
