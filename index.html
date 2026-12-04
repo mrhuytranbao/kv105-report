@@ -223,6 +223,9 @@ body.kh #khkd{display:block}
 #kov .scn input.si{border:none;background:none}#kov .scb{display:none}
 .ktool .ksel{font-weight:700;font-size:13.5px;margin-right:10px}.ktool .ksel select{margin-left:6px;padding:6px 10px;border:1px solid var(--g);border-radius:8px;font-weight:700;color:var(--g);background:#fff}
 .ktool .kpin{background:#fff!important;color:var(--g)!important;border:1px solid var(--g)!important}.ktool .kst{font-size:12.5px;font-weight:600;color:var(--g);margin-right:8px}
+body:not(.kedit) #khs .rec:empty,body:not(.kedit) #khs .ed:empty{display:none}body:not(.kedit) #khs .pe:not(.fill){visibility:hidden}
+body:not(.kedit) #khs .rec{border-style:solid;cursor:default}body:not(.kedit) #khs .ed{cursor:default}body:not(.kedit) #khs .ed:hover{box-shadow:none}
+body:not(.kedit) #khs .scn input.si{border:none;background:none;cursor:default}body:not(.kedit) #khs .scb{display:none}
 </style>
 </head>
 <body>
@@ -296,7 +299,7 @@ body.kh #khkd{display:block}
 <div class="warnbox"><div class="ic">⚠️</div><div><b>Các Action trên là khuyến nghị tự động từ số liệu</b><p>PGD cần <u>bổ sung nhận định và Action theo thực tế</u> địa bàn, nhân sự – dùng báo cáo này làm cơ sở để lập Kế hoạch và phân tích, không thay thế đánh giá của Trưởng PGD.</p><small>Xếp theo mức cảnh báo. Phân nhóm lấy từ mục 6 (MT bottom-up so năng lực, %Rút/%RFW dự báo so TB KV). CSVH, RFW theo loại KH dùng 3–6 tháng gần nhất tới tháng phân tích.</small></div></div>
 </section>
 </main>
-<div id="khkd"><div class="ktool"><label class="ksel">KHKD tháng <select id="ksel" onchange="KSEL=+this.value;kbuild();scrollTo(0,0)"></select></label><button onclick="KP.i=0;kpres(true)">▶ Trình chiếu</button><span id="kst" class="kst"></span><span>Phím ← → để chuyển slide · Esc để thoát · số liệu tự cập nhật theo dữ liệu tháng mới nhất</span></div><div id="khs"></div></div>
+<div id="khkd"><div class="ktool"><label class="ksel">KHKD tháng <select id="ksel" onchange="KSEL=+this.value;kbuild();scrollTo(0,0)"></select></label><button onclick="KP.i=0;kpres(true)">▶ Trình chiếu</button><button id="klock" class="kpin" onclick="klock()">🔒 Mở khóa chỉnh sửa</button><span id="kst" class="kst"></span><span>Phím ← → để chuyển slide · Esc để thoát · số liệu tự cập nhật theo dữ liệu tháng mới nhất</span></div><div id="khs"></div></div>
 <div id="dlw"><iframe id="dlf" title="Daily KPI"></iframe></div>
 <div id="dtw"><iframe id="dtf" title="Data"></iframe></div>
 <div id="kov"><div class="stage"></div><div class="zl" onclick="KP.i--;kshow()"></div><div class="zr" onclick="KP.i++;kshow()"></div><div class="ctl"><button onclick="KP.i--;kshow()">◀</button><span class="cnt"></span><button onclick="KP.i++;kshow()">▶</button><button onclick="kpres(false)">✕</button></div></div>
@@ -1076,12 +1079,17 @@ const KS={m:{},t:{},
   if(KS.m[mon])KS.m[mon][key]=val==null?'':val;
   if(!KS_URL||!KS.pin())return;clearTimeout(KS.t[key]);KS.st('⏳ Đang lưu…');
   KS.t[key]=setTimeout(()=>fetch(KS_URL,{method:'POST',body:JSON.stringify({mon:'T'+mon,key,value:val==null?'':val,pin:KS.pin()})}).then(r=>r.json()).then(o=>KS.st(o.ok?'☁️ Đã lưu lên Google Sheet':'⚠️ Sai mã QLKV – chưa lưu')).catch(()=>KS.st('⚠️ Mất kết nối – đã lưu tạm trên máy')),800)},
- load(mon){if(!KS_URL){KS.st('💾 Tự lưu theo tháng KHKD');return Promise.resolve()}KS.st('⏳ Đang tải…');
+ load(mon){if(!KS_URL){KS.st(KEDIT?'💾 Tự lưu theo tháng KHKD':'👁 Chế độ xem');return Promise.resolve()}KS.st('⏳ Đang tải…');
   return fetch(KS_URL+'?mon=T'+mon).then(r=>r.json()).then(o=>{KS.m[mon]=o||{};KS.st(KS.pin()?'☁️ Đồng bộ Google Sheet · QLKV':'☁️ Bản KHKD đã lưu')}).catch(()=>KS.st('⚠️ Không tải được Sheet – dùng bản trên máy'))},
  sync(mon){if(!KS_URL||!KS.pin())return;try{Object.keys(localStorage).forEach(k=>{const m=k.match(/^kv105_(rec|ed|scn)_(\d{4}-\d{2})(?:_(.+))?$/);if(!m||m[2]!==mon)return;const key=m[1]+(m[3]?'_'+m[3]:''),c=KS.m[mon]||{};if(!Object.prototype.hasOwnProperty.call(c,key))KS.set(mon,key,localStorage.getItem(k))})}catch(e){}},
  st(t){const e=document.getElementById('kst');if(e)e.textContent=t}};
+/* khóa chỉnh sửa KHKD bằng PIN */
+const KPH='eafbb25b3450ea7aac0c230c9643d4582c5da93577f5f7c495c371311d3b9cd1';
+let KEDIT=(()=>{try{return localStorage.getItem('kv105_kedit')===KPH}catch(e){return false}})();
+function klockUI(){document.body.classList.toggle('kedit',KEDIT);const b=document.getElementById('klock');if(b)b.textContent=KEDIT?'🔓 Đang mở sửa · Khóa lại':'🔒 Mở khóa chỉnh sửa'}
+async function klock(){if(KEDIT){KEDIT=false;try{localStorage.removeItem('kv105_kedit')}catch(e){}}else{const p=prompt('Nhập mã PIN để chỉnh sửa KHKD:');if(p===null)return;if(await sha(p.trim())!==KPH){alert('Sai mã PIN');return}KEDIT=true;try{localStorage.setItem('kv105_kedit',KPH)}catch(e){}}klockUI();kbuild()}
 function kTN(){const i=KSEL==null?MON.length-1:KSEL;return nextMon(MON[i])}
-function kbuild(){return KS.load(kTN()).then(()=>{khkd();KS.sync(kTN())})}
+function kbuild(){klockUI();return KS.load(kTN()).then(()=>{khkd();KS.sync(kTN())})}
 function kpin(){const p=prompt('Nhập mã QLKV để lưu chỉnh sửa KHKD lên Google Sheet (để trống = thoát chế độ QLKV):');if(p===null)return;try{if(p)localStorage.setItem('kv105_pin',p);else localStorage.removeItem('kv105_pin')}catch(e){}kbuild()}
 /* kịch bản dự phóng: sửa trực tiếp, Net tự tính */
 let SCX=null;
@@ -1096,18 +1104,18 @@ function scnBind(){const tb=document.querySelector('#khs table.scn');if(!tb||!SC
    tr.querySelector('.n11').innerHTML='<b>'+fmt(n11)+'</b>';const c1=tr.querySelector('.h11');c1.className='o h11 h'+kst(h1);c1.textContent=pct(h1,0);
    tr.querySelector('.n12').textContent=fmt(n12);tr.querySelector('.q').innerHTML='<b>'+fmt(q)+'</b>';const c2=tr.querySelector('.hq');c2.className='o hq h'+kst(hq);c2.textContent=pct(hq,0);
    if(ch){const ds=ch.data.datasets,k=ds.findIndex(d=>/kịch bản/.test(d.label));if(k>=0)ds[k].data[i]=n11;if(SCX.left>=2&&ds[k+1]&&ds[k+1].type!=='line')ds[k+1].data[i]=n12}});if(ch)ch.update('none')};
- tb.querySelectorAll('input.si').forEach(inp=>{inp.addEventListener('change',()=>{const i=+inp.closest('tr').dataset.i,f=inp.dataset.f,n=pnum(inp.value);if(n==null){draw();return}
+ tb.querySelectorAll('input.si').forEach(inp=>{inp.readOnly=!KEDIT;inp.addEventListener('change',()=>{const i=+inp.closest('tr').dataset.i,f=inp.dataset.f,n=pnum(inp.value);if(n==null){draw();return}
    const x=V[i];if(f==='g')x.g=n;else if(f==='r')x.r=n>=1?n/100:n;else if(f==='f')x.f=n>=1?n/100:n;else if(f==='ra')x.r=n/D0;else if(f==='fa')x.f=n/D0;scnSave(V);draw()});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()})});
  const rb=document.getElementById('scnReset');if(rb)rb.onclick=()=>{V=SCX.def.map(x=>({...x}));KS.set(SCX.TN,'scn',null);draw()};
  draw()}
 /* ô đề xuất QLKV: nhập trực tiếp, lưu trên trình duyệt này */
 function krec(mon){let j=0;document.querySelectorAll('#khs .sl').forEach(sl=>{const ac=[...sl.querySelectorAll('.ac')],nx=sl.querySelector('.nx');if(!ac.length&&!nx)return;
- const k='rec_'+(j++),box=document.createElement('div');box.className='rec';box.contentEditable='true';box.spellcheck=false;box.dataset.ph='✍️ Đề xuất / Recommend của QLKV – bấm vào đây để nhập';
+ const k='rec_'+(j++),box=document.createElement('div');box.className='rec';box.contentEditable=KEDIT?'true':'false';box.spellcheck=false;box.dataset.ph='✍️ Đề xuất / Recommend của QLKV – bấm vào đây để nhập';
  box.innerHTML=KS.get(mon,k)||'';
  if(ac.length)ac[0].before(box);else nx.appendChild(box);ac.forEach(e=>e.remove());
  box.addEventListener('input',()=>{if(box.textContent.trim())KS.set(mon,k,box.innerHTML);else{box.innerHTML='';KS.set(mon,k,null)}})});
- document.querySelectorAll('#khs .ed').forEach(el=>{const k='ed_'+el.dataset.ek;el.contentEditable='true';el.spellcheck=false;
+ document.querySelectorAll('#khs .ed').forEach(el=>{const k='ed_'+el.dataset.ek;el.contentEditable=KEDIT?'true':'false';el.spellcheck=false;
   {const v=KS.get(mon,k);if(v!==null&&v!==undefined)el.innerHTML=v}
   el.addEventListener('input',()=>{if(!el.textContent.trim())el.innerHTML='';KS.set(mon,k,el.innerHTML)})});
  document.querySelectorAll('#khs .pe').forEach(b=>{const f=()=>b.classList.toggle('fill',[...b.querySelectorAll('.ed')].some(e=>e.textContent.trim()));f();b.addEventListener('input',f)})}
