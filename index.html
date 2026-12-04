@@ -212,6 +212,7 @@ body.kh #khkd{display:block}
 .sl .kt2.mt td:nth-child(2),.sl .kt2.mt th:nth-child(2){text-align:left}.sl .kt2.mt td:first-child{white-space:nowrap}
 .rv div{margin:3px 0}.rv .topg{display:block;background:#fdecea;border-left:3px solid #c0392b;padding:4px 8px;border-radius:4px;color:#7b241c;font-weight:600}
 .sl .rec{min-height:70px;border:2px dashed #b8d8c4;border-radius:8px;padding:8px 12px;margin-top:6px;color:var(--g);font-weight:600;line-height:1.5;outline:none;background:#f6fbf8;cursor:text}.sl .rec:focus{border-color:var(--g);background:#fff}.sl .rec:empty::before{content:attr(data-ph);color:#9aa39e;font-weight:400}#kov .rec:empty{display:none}#kov .rec{border-style:solid;cursor:default}
+.sl .trd{color:#1d2a24;font-size:14.5px;line-height:1.5;border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}.sl .trd>div{margin-left:2px}
 </style>
 </head>
 <body>
@@ -889,6 +890,8 @@ function khkd(){
  const T=S.mon,TP=MON[MON.length-2],TN=nextMon(T),T6=MON.slice(-6),mT='T'+(+T.slice(5)),mP='T'+(+TP.slice(5)),mN='T'+(+TN.slice(5));
  const A=agg(T,'KV'),P=agg(TP,'KV'),X=T6.map(ml),ser=(f,c='KV')=>T6.map(t=>{const a=agg(t,c);return a?(typeof f==='function'?f(a):a[f]):null});
  const AT=Object.fromEntries(ORD.map(c=>[c,agg(T,c)])),AP=Object.fromEntries(ORD.map(c=>[c,agg(TP,c)]));
+ const TPP=MON[MON.length-3],mPP='T'+(+TPP.slice(5)),PP=agg(TPP,'KV'),APP=Object.fromEntries(ORD.map(c=>[c,agg(TPP,c)]));
+ const KT=(...L)=>`<div class="trd"><b>📈 Xu hướng ${T6.length} tháng:</b>${L.map(([n,a,pp])=>`<div>• ${tw(n,trend(a,6,pp))}</div>`).join('')}</div>`;
  const NR=D.recs.filter(r=>r.t===TN),nsum=k=>NR.reduce((s,r)=>s+(r[k]||0),0),NB=Object.fromEntries(NR.map(r=>[r.p,r]));
  const SL=[];const add=(cls,html)=>SL.push({cls,html});
  const hd=(t,k)=>`<div class="sh"><h2 class="t">${t}</h2>${k?`<div class="kick">${k}</div>`:''}</div>`;
@@ -916,36 +919,41 @@ function khkd(){
   <p>Net ${mT}: <b>${fmt(A.net)} tr</b> / MT ${fmt(A.mt_net)} → ${hit(A.net,A.mt_net)}.</p>
   <p>Lũy kế Q4: <b>${fmt(qD)}</b> / KPI Q4 ${fmt(qK)} tr → còn <b>${fmt(Math.max(0,qK-qD))} tr</b> cho ${left} tháng (~${fmt(Math.max(0,qK-qD)/Math.max(1,left))} tr/tháng, ${fmt(Math.max(0,qK-qD)/Math.max(1,left)/ORD.length)} tr/PGD).</p>
   <p>DNTH ${fmt(A.dnth)} tr vs MT ${fmt(A.mt_dnth)} → ${A.dnth>=A.mt_dnth?'🟢 vượt':'🔴 GAP'} ${fmt(Math.abs(A.dnth-A.mt_dnth))} tr.</p>
+  ${KT(['Net',ser('net')],['DNTH',ser('dnth')])}
   <p class="ac">=> Net phụ thuộc trực tiếp vào <b>%Rút + %RFW</b>: mỗi 0,5 đ% giảm trên DN ${fmt(A.dnth/1000,0)} tỷ = +${fmt(A.dnth*.005)} tr Net/tháng.</p></div></div>`);
  /* ---------- 4. GNN theo nguồn ---------- */
  const gr=[['KHM 2W','gkhm2'],['KHM 4W','gkhm4'],['Vay lại 2W','gvl2'],['Vay lại 4W','gvl4'],['Topup 2W','gtu2'],['Topup 4W','gtu4']];
- const gtab=gr.map(([n,k])=>`<tr><td>${n}</td><td>${fmt(P[k])}</td><td><b>${fmt(A[k])}</b></td><td>${kdel(A[k],P[k])}</td></tr>`).join('')+
-  `<tr class="tot"><td>Tổng GNN</td><td>${fmt(P.gnn)}</td><td>${fmt(A.gnn)}</td><td>${kdel(A.gnn,P.gnn)}</td></tr>`;
+ const gtab=gr.map(([n,k])=>`<tr><td>${n}</td><td>${fmt(PP[k])}</td><td>${fmt(P[k])}</td><td><b>${fmt(A[k])}</b></td><td>${kdel(A[k],P[k])}</td></tr>`).join('')+
+  `<tr class="tot"><td>Tổng GNN</td><td>${fmt(PP.gnn)}</td><td>${fmt(P.gnn)}</td><td>${fmt(A.gnn)}</td><td>${kdel(A.gnn,P.gnn)}</td></tr>`;
  const mv2=gr.map(([n,k])=>({n,d:div((A[k]||0)-(P[k]||0),P[k])})).filter(x=>x.d!=null);mv2.sort((a,b)=>b.d-a.d);
  add('',hd(`GNN ${fmt(A.gnn/1000,1)} tỷ – KHM ${pct(ht(A.gkhm,A.mt_gkhm),0)} MT, KHQL ${pct(ht(A.gkhql,A.mt_gkhql),0)} MT`,'GNN theo nguồn · triệu đồng')+
-  `<div class="g2r"><div class="chw"><canvas id="kc_gnn"></canvas></div><div class="nx"><table class="kt2"><tr><th>Nguồn</th><th>${mP}</th><th>${mT}</th><th>vs ${mP}</th></tr>${gtab}</table>
+  `<div class="g2r"><div class="chw"><canvas id="kc_gnn"></canvas></div><div class="nx"><table class="kt2"><tr><th>Nguồn</th><th>${mPP}</th><th>${mP}</th><th>${mT}</th><th>vs ${mP}</th></tr>${gtab}</table>
   <p>Tăng mạnh nhất: <b>${mv2[0].n}</b> (${pct(mv2[0].d,0)}); ${mv2[mv2.length-1].d<0?'giảm mạnh nhất':'tăng chậm nhất'}: <b>${mv2[mv2.length-1].n}</b> (${pct(mv2[mv2.length-1].d,0)}).</p>
+  ${KT(['GNN',ser('gnn')],['GN KHM',ser('gkhm')],['GN KHQL',ser('gkhql')])}
   <p class="ac">=> KHM giữ công thức tăng trưởng; KHQL bù GAP qua Data Inactive + Topup tại quầy thay MyF88.</p></div></div>`);
  /* ---------- 5. KHM & phễu ---------- */
  const CHN=[['Digital HO','ch_ho'],['Trade','ch_trade'],['Digital ML','ch_dig'],['CTV','ch_ctv'],['PTĐT','ch_ptdt']];
- const ctab=CHN.map(([n,k])=>`<tr><td>${n}</td><td>${fmt(P[k])}</td><td><b>${fmt(A[k])}</b></td><td>${kdel(A[k],P[k])}</td></tr>`).join('');
+ const ctab=CHN.map(([n,k])=>`<tr><td>${n}</td><td>${fmt(PP[k])}</td><td>${fmt(P[k])}</td><td><b>${fmt(A[k])}</b></td><td>${kdel(A[k],P[k])}</td></tr>`).join('');
  const fH=div(A.f2s_ho,A.form_ho),fHp=div(P.f2s_ho,P.form_ho),fP=div(A.f2s_ptdt,A.form_ptdt),fPp=div(P.f2s_ptdt,P.form_ptdt);
  add('',hd(`KHM ${fmt(A.khm)} – ${pct(ht(A.khm,A.mt_khm),0)} MT · ${fmt(A.khm/A.n,0)} KHM/PGD`,'KHM theo tài sản & kênh · phễu đơn HO')+
-  `<div class="g2r"><div class="chw"><canvas id="kc_khm"></canvas></div><div class="nx"><table class="kt2"><tr><th>Kênh KHM</th><th>${mP}</th><th>${mT}</th><th>vs ${mP}</th></tr>${ctab}</table>
+  `<div class="g2r"><div class="chw"><canvas id="kc_khm"></canvas></div><div class="nx"><table class="kt2"><tr><th>Kênh KHM</th><th>${mPP}</th><th>${mP}</th><th>${mT}</th><th>vs ${mP}</th></tr>${ctab}</table>
   <div class="mini"><div><span>F2S HO</span><b>${pct(fH)}</b>${kdel(fH,fHp,1)}</div><div><span>F2S PTĐT</span><b>${pct(fP)}</b>${kdel(fP,fPp,1)}</div><div><span>Kết nối 2</span><b>${pct(A.cs_kn2,0)}</b><i>ngưỡng 90%</i></div><div><span>Liên hệ được</span><b>${pct(A.cs_lh,0)}</b><i>ngưỡng 70%</i></div></div>
+  ${KT(['KHM',ser('khm')],['F2S HO',ser(a=>div(a.f2s_ho,a.form_ho)),1],['Liên hệ được',ser('cs_lh'),1])}
   <p class="ac">=> 80% vận hành vào chăm đơn, ≥ 50 đơn/NS/ngày; gọi lại lần 2 trong 24h để kéo Liên hệ được ≥ 70%.</p></div></div>`);
  /* ---------- 6. Ticket – LTV ---------- */
  add('',hd(`Ticket size 2W – KHM ${fmt(A.ts_khm,1)} tr · Vay lại ${fmt(A.ts_vl,1)} tr`,'Ticket size (tr/HĐ) và LTV 2W (giá trị vay / giá trị tài sản)')+
   `<div class="g2r"><div class="chw two"><div><canvas id="kc_ts"></canvas></div><div><canvas id="kc_ltv"></canvas></div></div><div class="nx"><h4>Nhận định</h4>
   <p>KHM: TKS ${fmt(A.ts_khm,1)} (${kdel(A.ts_khm,P.ts_khm)}), LTV ${pct(A.ltv_khm)} (${kdel(A.ltv_khm,P.ltv_khm,1)}).</p>
   <p>Vay lại: TKS ${fmt(A.ts_vl,1)} (${kdel(A.ts_vl,P.ts_vl)}), LTV ${pct(A.ltv_vl)} (${kdel(A.ltv_vl,P.ltv_vl,1)}).</p>
+  ${KT(['Ticket KHM',ser('ts_khm')],['LTV KHM',ser('ltv_khm'),1],['LTV Vay lại',ser('ltv_vl'),1])}
   <p class="ac">=> Đảm bảo xuyên suốt sở hữu SP trọng điểm (PN, X6, gói 5,4%, KHQL UD) – tận dụng tips & đúng chân dung KH Phụ nữ kinh doanh.</p>
   <p class="ac">=> 4W: giải ngân tối đa 62% LTV, vượt phải xin ngoại lệ QLKV.</p></div></div>`);
  /* ---------- 7. Rút net ---------- */
- const rk=ORD.map(c=>({c,v:AT[c]&&AT[c].rutp,p:AP[c]&&AP[c].rutp,s4:div(AT[c]&&AT[c].dk_4w,AT[c]&&AT[c].dn_dk)})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);
+ const rk=ORD.map(c=>({c,v:AT[c]&&AT[c].rutp,p:AP[c]&&AP[c].rutp,pp:APP[c]&&APP[c].rutp,s4:div(AT[c]&&AT[c].dk_4w,AT[c]&&AT[c].dn_dk)})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);
  add('',hd(`Rút gốc net ${pct(A.rutp)} – 2W ${pct(A.rutp2)} · 4W ${pct(A.rutp4)}`,'Rút net / DN đầu kỳ · không có KPI, so TB KV')+
-  `<div class="g2r"><div class="chw"><canvas id="kc_rut"></canvas></div><div class="nx"><table class="kt2"><tr><th>Top PGD rút cao</th><th>${mP}</th><th>${mT}</th><th>DN 4W</th></tr>
-  ${rk.slice(0,6).map(x=>`<tr><td>${ksh(x.c)}</td><td>${pct(x.p)}</td><td class="${x.v>A.rutp?'dn':''}"><b>${pct(x.v)}</b></td><td>${pct(x.s4,0)}</td></tr>`).join('')}</table>
+  `<div class="g2r"><div class="chw"><canvas id="kc_rut"></canvas></div><div class="nx"><table class="kt2"><tr><th>Top PGD rút cao</th><th>${mPP}</th><th>${mP}</th><th>${mT}</th><th>DN 4W</th></tr>
+  ${rk.slice(0,6).map(x=>`<tr><td>${ksh(x.c)}</td><td>${pct(x.pp)}</td><td>${pct(x.p)}</td><td class="${x.v>A.rutp?'dn':''}"><b>${pct(x.v)}</b></td><td>${pct(x.s4,0)}</td></tr>`).join('')}</table>
+  ${KT(['%Rút net',ser('rutp'),1],['%Rút 2W',ser('rutp2'),1],['%Rút 4W',ser('rutp4'),1])}
   <p class="ac">=> 2W: tips tất toán sau ⅔ thời gian, Tenor dài, Re-call KH tất toán, 100% HKTT.</p>
   <p class="ac">=> 4W: danh mục dự phóng ${mN} & T+1 ngay đầu tháng (tái tục / trả bớt gốc), Gốc lãi ≥ 36T, gói 3,6%.</p></div></div>`);
  /* ---------- 8. RFW & TLT ---------- */
@@ -953,10 +961,11 @@ function khkd(){
  const th=ORD.filter(c=>AT[c]&&AT[c].tlt!=null&&AT[c].mt_tlt!=null&&AT[c].tlt>AT[c].mt_tlt).sort((a,b)=>AT[b].tlt-AT[a].tlt);
  const ty=[['KHM','rfwk'],['Vay lại','rfwv'],['Topup','rfwt'],['4W','rfw4']];
  add('',hd(`RFW ${pct(A.rfw,2)} ${A.rfw<=A.mt_rfw?'đạt':'vượt'} MT ${pct(A.mt_rfw,2)} – TLT ${pct(A.tlt)}`,'%RFW / DPD0 đầu kỳ (BI) · TLT & Thu DPD0')+
-  `<div class="g2r"><div class="chw"><canvas id="kc_rfw"></canvas></div><div class="nx"><table class="kt2"><tr><th>RFW theo loại</th><th>${mP}</th><th>${mT}</th><th>vs ${mP}</th></tr>
-  ${ty.map(([n,k])=>`<tr><td>${n}</td><td>${pct(P[k],2)}</td><td><b>${pct(A[k],2)}</b></td><td>${kdel(A[k],P[k],1,1)}</td></tr>`).join('')}</table>
+  `<div class="g2r"><div class="chw"><canvas id="kc_rfw"></canvas></div><div class="nx"><table class="kt2"><tr><th>RFW theo loại</th><th>${mPP}</th><th>${mP}</th><th>${mT}</th><th>vs ${mP}</th></tr>
+  ${ty.map(([n,k])=>`<tr><td>${n}</td><td>${pct(PP[k],2)}</td><td>${pct(P[k],2)}</td><td><b>${pct(A[k],2)}</b></td><td>${kdel(A[k],P[k],1,1)}</td></tr>`).join('')}</table>
   <p>🔴 RFW vượt MT: ${rh.map(c=>`<b>${ksh(c)}</b> ${pct(AT[c].rfw,1)}`).join(', ')||'không có'}.</p>
   <p>🔴 TLT vượt MT ${pct(A.mt_tlt)}: ${th.map(c=>`<b>${ksh(c)}</b> ${pct(AT[c].tlt,1)}`).join(', ')||'không có'} · Thu DPD0 KV ${pct(A.thu0)}.</p>
+  ${KT(['%RFW',ser('rfw'),1],['% Trễ hạn',ser('tlt'),1],['% Thu DPD0',ser('thu0'),1])}
   <p class="ac">=> Thu hồi HVS 100%, kiểm soát 100% HĐ có HKTT cuối ngày, Combo HKTT + Ân hạn; PGD RFW cao: chẩn đoán chân dung KHM đầu vào.</p></div></div>`);
  /* ---------- 9. BH & MB ---------- */
  const bt=ORD.map(c=>{const a=AT[c]||{};return{c,qd:a.bh,mq:a.mt_bh,tn:a.bh_tn,mtn:a.mt_bh_tn,dl:a.bh_dl,mdl:a.mt_bh_dl,tk:a.motk,mtk:a.mt_motk,nr:a.naprut,mnr:a.mt_naprut}});
@@ -969,6 +978,7 @@ function khkd(){
   <div class="nx"><h4>Nhận định</h4><p>BH quy đổi là Key doanh thu: 1 tr BH độc lập = 3 tr quy đổi.</p>
   <p>🔴 ĐL dưới 50% MT: <b>${lowDL.join(', ')||'không có'}</b>.</p>
   <p>Mở TK MB ${pct(ht(A.motk,A.mt_motk),0)} MT · Nạp rút ${pct(ht(A.naprut,A.mt_naprut),0)} MT.</p>
+  ${KT(['BH quy đổi',ser('bh')],['BH độc lập',ser('bh_dl')],['Nạp rút MB',ser('naprut')])}
   <p class="ac">=> Chuyển dịch BH tự nguyện sang BH độc lập để ×3 hệ số; mỗi PGD tối thiểu đạt MT ĐL ${mN}.</p>
   <p class="ac">=> Mở TK MB gắn quy trình giải ngân KHM (100% KHM được tư vấn mở TK).</p></div></div>`);
  /* ---------- 10. Chính sách ---------- */
