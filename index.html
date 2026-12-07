@@ -232,6 +232,12 @@ body:not(.kedit) #khs .rec:empty,body:not(.kedit) #khs .ed:empty{display:none}bo
 body:not(.kedit) #khs .rec{border-style:solid;cursor:default}body:not(.kedit) #khs .ed{cursor:default}body:not(.kedit) #khs .ed:hover{box-shadow:none}
 body:not(.kedit) #khs .scn input.si{border:none;background:none;cursor:default}body:not(.kedit) #khs .scb{display:none}
 .sl .kt2.mt td,.sl .kt2.mt th{padding:5px 8px;font-size:13.5px;line-height:1.3}.sl .kt2.mt .tag{font-size:11px;padding:1px 7px;white-space:nowrap;display:inline-block;vertical-align:middle}
+.sl .hmg{display:grid;grid-template-columns:1.45fr 1fr;gap:22px;flex:1;min-height:0}
+.sl .hm2 td,.sl .hm2 th{padding:2px 6px;font-size:12px;line-height:1.15;text-align:center}.sl .hm2 td.pn{text-align:left;font-weight:600}.sl .hm2 td b{display:block;font-size:12.5px}.sl .hm2 td i{display:block;font-style:normal;font-size:10px;opacity:.85}
+.sl .hm2 td.mix{font-size:11px;color:var(--mut)}.sl .hm2 tr.tot td{border-top:2px solid var(--g)}
+.sl .hm2 td.hmq5,.sl .lg .hmq5{background:#2e9e5b!important;color:#fff!important}.sl .hm2 td.hmq4,.sl .lg .hmq4{background:#c8e8c0!important;color:#1d2a24!important}.sl .hm2 td.hmq3,.sl .lg .hmq3{background:#fbe7a1!important;color:#1d2a24!important}.sl .hm2 td.hmq2,.sl .lg .hmq2{background:#f7b98a!important;color:#1d2a24!important}.sl .hm2 td.hmq1,.sl .lg .hmq1{background:#e8695f!important;color:#fff!important}
+.sl .hmn{display:flex;flex-direction:column;gap:8px}.sl .hmn h4{margin:0;border-bottom:2px solid var(--g2);padding-bottom:4px}.sl .hmn p{font-size:14px;line-height:1.45;margin:0}
+.sl .hmn .lg{display:flex;gap:4px;margin-top:auto;font-size:11px}.sl .hmn .lg span{padding:2px 7px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -932,6 +938,30 @@ function khkd(){
  nB.push(`${kem(kst(ht(A.gnn,A.mt_gnn)))} <b>GNN ${fmt(A.gnn/1000,1)} tỷ</b> (${kdel(A.gnn,P.gnn)} vs ${mP}); KHM ${fmt(A.khm)} KH = ${fmt(A.khm/A.n,0)} KHM/PGD.`);
  nB.push(`${kem(kst(ht(A.rfw,A.mt_rfw,1)))} <b>%RFW ${pct(A.rfw,2)}</b> vs MT ${pct(A.mt_rfw,2)}; %Rút net ${pct(A.rutp,1)} (${kdel(A.rutp,P.rutp,1,1)}).`);
  nB.push(`${kem(kst(ht(A.bh,A.mt_bh)))} <b>BH quy đổi ${fmt(A.bh)} tr</b> (HT ${pct(ht(A.bh,A.mt_bh),0)}) – ĐL mới đạt ${pct(ht(A.bh_dl,A.mt_bh_dl),0)} MT.`);
+ /* ---------- 1b. Heatmap KPI theo PGD ---------- */
+ {const hc=h=>h==null?'':h>=1?'hmq5':h>=.95?'hmq4':h>=.85?'hmq3':h>=.75?'hmq2':'hmq1';
+  const KVA=agg(T,'KV'),tbr=KVA.rutp;
+  const R=ORD.map(c=>{const a=AT[c];if(!a)return null;const hn=a.mt_net?(a.net>=0?a.net/a.mt_net:a.net/a.mt_net):null;
+   return {c,a,hn,hg:div(a.gnn,a.mt_gnn),hk:div(a.khm,a.mt_khm),hf:a.rfw!=null&&a.mt_rfw?2-a.rfw/a.mt_rfw:null}}).filter(Boolean);
+  const cell=(v,h,sub)=>`<td class="${hc(h)}"><b>${v}</b><i>${sub}</i></td>`;
+  const row=(nm,a,x,kv)=>`<tr${kv?' class="tot"':''}><td class="pn">${nm}</td>`+cell(fmt(a.net),x.hn,'HT '+pct(x.hn,0))+cell(fmt(a.gnn),x.hg,'HT '+pct(x.hg,0))+
+   `<td class="mix">${pct(div(a.gkhm,a.gnn),0)} · ${pct(div(a.gvl,a.gnn),0)} · ${pct(div(a.gtu,a.gnn),0)}</td>`+cell(fmt(a.khm),x.hk,'HT '+pct(x.hk,0))+
+   cell(pct(a.rfw,1),x.hf,'MT '+pct(a.mt_rfw,1))+`<td class="${a.rutp==null?'':a.rutp<=tbr?'hmq4':'hmq1'}"><b>${pct(a.rutp,1)}</b><i>${a.rutp==null?'':a.rutp<=tbr?'≤ TB KV':'> TB KV'}</i></td></tr>`;
+  const kx={hn:KVA.mt_net?KVA.net/KVA.mt_net:null,hg:div(KVA.gnn,KVA.mt_gnn),hk:div(KVA.khm,KVA.mt_khm),hf:KVA.rfw!=null&&KVA.mt_rfw?2-KVA.rfw/KVA.mt_rfw:null};
+  const nm=x=>ksh(x.c),lst=(a,n=4)=>a.length?a.slice(0,n).map(nm).join(', ')+(a.length>n?` +${a.length-n}`:''):'không có';
+  const okN=R.filter(x=>x.hn!=null&&x.hn>=1),neg=R.filter(x=>x.a.net<0).sort((p,q)=>p.a.net-q.a.net);
+  const leak=R.filter(x=>x.hg>=1&&x.hn!=null&&x.hn<.75).sort((p,q)=>p.hn-q.hn);
+  const rfwB=R.filter(x=>x.hf!=null&&x.hf<.9).sort((p,q)=>p.hf-q.hf),rutB=R.filter(x=>x.a.rutp>tbr*1.1).sort((p,q)=>q.a.rutp-p.a.rutp);
+  const khmB=R.filter(x=>x.hk!=null&&x.hk<.95).sort((p,q)=>p.hk-q.hk);
+  const ins=[`🔴 <b>Net:</b> ${okN.length}/${R.length} PGD đạt MT; <b>${neg.length} PGD Net âm</b>: ${lst(neg)}.`,
+   `⚠️ <b>GNN đạt nhưng Net hụt</b> (rò rỉ qua Rút/RFW): ${lst(leak,5)}.`,
+   `🔴 <b>%RFW vượt MT</b>: ${rfwB.length?rfwB.slice(0,4).map(x=>nm(x)+' '+pct(x.a.rfw,1)).join(', '):'không có'}.`,
+   `🟠 <b>%Rút cao hơn TB KV ${pct(tbr,1)}</b>: ${rutB.length?rutB.slice(0,4).map(x=>nm(x)+' '+pct(x.a.rutp,1)).join(', '):'không có'}.`,
+   `🟡 <b>KHM hụt MT</b>: ${lst(khmB)}.`];
+  add('',hd(`Heatmap KPI theo PGD – ${mT}/${T.slice(0,4)}`,'Màu theo %HT MT (RFW: HT = 2 − TH/MT) · %Rút so TB KV · Cơ cấu GNN = KHM · Vay lại · Topup')+
+   `<div class="hmg"><table class="kt2 hm2"><tr><th>PGD</th><th>Net</th><th>GNN</th><th>Cơ cấu GNN</th><th>KHM</th><th>%RFW</th><th>%Rút</th></tr>${R.map(x=>row(ksh(x.c),x.a,x)).join('')}${row('KV',KVA,kx,1)}</table>
+   <div class="hmn"><h4>Nhận định nhanh</h4>${ins.map(x=>`<p>${x}</p>`).join('')}<div class="rec ed" data-ek="hm_rec" data-ph="✍️ Đề xuất / Recommend của QLKV – bấm vào đây để nhập"></div>
+   <div class="lg"><span class="hmq5">≥100%</span><span class="hmq4">95–100%</span><span class="hmq3">85–95%</span><span class="hmq2">75–85%</span><span class="hmq1">&lt;75%</span></div></div></div>`)}
  add('',hd(`Tổng kết ${mT}/${T.slice(0,4)}`,'Số liệu toàn KV 15 PGD · màu theo %HT MT (RFW, TLT, Rút: thấp hơn là tốt)')+`<div class="g2r"><div class="tiles">${tl}</div><div class="nx"><h4>Nhận định</h4>${nB.map(x=>`<p>${x}</p>`).join('')}</div></div>`);
  /* ---------- 3. Xu hướng TH–MT ---------- */
  const qn=Math.ceil(+TN.slice(5)/3),qY=TN.slice(0,4),qM=[1,2,3].map(k=>qY+'-'+String((qn-1)*3+k).padStart(2,'0')),QL='Q'+qn,qK=qM.reduce((s,t)=>s+D.recs.filter(r=>r.t===t).reduce((a,r)=>a+(r.mt_net||0),0),0),qD=qM.filter(t=>MM.includes(t)).reduce((s,t)=>s+(agg(t,'KV').net||0),0);
