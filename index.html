@@ -304,7 +304,7 @@ body:not(.kedit) #khs .scn input.si{border:none;background:none;cursor:default}b
 <div class="warnbox"><div class="ic">⚠️</div><div><b>Các Action trên là khuyến nghị tự động từ số liệu</b><p>PGD cần <u>bổ sung nhận định và Action theo thực tế</u> địa bàn, nhân sự – dùng báo cáo này làm cơ sở để lập Kế hoạch và phân tích, không thay thế đánh giá của Trưởng PGD.</p><small>Xếp theo mức cảnh báo. Phân nhóm lấy từ mục 6 (MT bottom-up so năng lực, %Rút/%RFW dự báo so TB KV). CSVH, RFW theo loại KH dùng 3–6 tháng gần nhất tới tháng phân tích.</small></div></div>
 </section>
 </main>
-<div id="khkd"><div class="ktool"><label class="ksel">KHKD tháng <select id="ksel" onchange="KSEL=+this.value;kbuild();scrollTo(0,0)"></select></label><button onclick="KP.i=0;kpres(true)">▶ Trình chiếu</button><button id="klock" class="kpin" onclick="klock()">🔒 Mở khóa chỉnh sửa</button><span id="kst" class="kst"></span><span>Phím ← → để chuyển slide · Esc để thoát · số liệu tự cập nhật theo dữ liệu tháng mới nhất</span></div><div id="khs"></div></div>
+<div id="khkd"><div class="ktool"><label class="ksel">KHKD tháng <select id="ksel" onchange="KSEL=+this.value;kbuild();scrollTo(0,0)"></select></label><button onclick="KP.i=0;kpres(true)">▶ Trình chiếu</button><button class="kpin" onclick="kexport('pptx')">⬇ PowerPoint</button><button class="kpin" onclick="kexport('pdf')">⬇ PDF</button><button id="klock" class="kpin" onclick="klock()">🔒 Mở khóa chỉnh sửa</button><span id="kst" class="kst"></span><span>Phím ← → để chuyển slide · Esc để thoát · số liệu tự cập nhật theo dữ liệu tháng mới nhất</span></div><div id="khs"></div></div>
 <div id="dlw"><iframe id="dlf" title="Daily KPI"></iframe></div>
 <div id="dtw"><iframe id="dtf" title="Data"></iframe></div>
 <div id="kov"><div class="stage"></div><div class="zl" onclick="KP.i--;kshow()"></div><div class="zr" onclick="KP.i++;kshow()"></div><div class="ctl"><button onclick="KP.i--;kshow()">◀</button><span class="cnt"></span><button onclick="KP.i++;kshow()">▶</button><button onclick="kpres(false)">✕</button></div></div>
@@ -1007,7 +1007,7 @@ function khkd(){
   ['SP 4W','<p>Gốc lãi ≥ 36 tháng ưu tiên 1, gói 3,6% ưu tiên 2.</p><p>Tối đa 62% LTV – vượt phải xin ngoại lệ QLKV; HĐMM 4W giảm ~10% LTV max.</p>'],
   ['RFW','<p>Combo HKTT + Ân hạn theo dữ liệu QLKV (GTKV).</p><p>Thu hồi HVS 100%/PGD; kiểm soát 100% HĐ có HKTT cuối ngày.</p>'],
   ['SP trọng điểm','<p>X6, PN, gói 5,4%, KHQL UD – tận dụng tips & rule.</p><p>Convert đúng chân dung KH Phụ nữ kinh doanh (luồng duyệt TPGD).</p>'],['',''],['',''],['',''],['','']];
- add('',hd(`Chính sách ${mN}`,'Bấm vào ô để sửa trực tiếp · ô trống tự ẩn khi trình chiếu')+`<div class="pol8">${POL.map(([t,b],n)=>`<div class="bx pe"><div class="ed et" data-ek="pol${n}t" data-ph="Chính sách mới – tên / SP">${t}</div><div class="ed eb" data-ek="pol${n}b" data-ph="Nội dung chính · map Key KV">${b}</div></div>`).join('')}</div>`);
+ add('',hd(`Chính sách ${mN}`,'Chính sách áp dụng trong tháng')+`<div class="pol8">${POL.map(([t,b],n)=>`<div class="bx pe"><div class="ed et" data-ek="pol${n}t" data-ph="Chính sách mới – tên / SP">${t}</div><div class="ed eb" data-ek="pol${n}b" data-ph="Nội dung chính · map Key KV">${b}</div></div>`).join('')}</div>`);
  /* ---------- 11. MT theo PGD ---------- */
  const mrow=ORD.map(c=>{const g=G[c]||{},b=g.bu||{},n=NB[c]||{};return `<tr><td>${ksh(c)}</td><td>${g.grp?`<span class="tag ${g.grp.cls}">${g.grp.label}</span>`:''}</td><td>${fmt(n.mt_net)}</td><td>${fmt(n.mt_gnn)}</td><td><b>${fmt(b.bu)}</b></td><td>${fmt(g.fc)}</td><td class="${g.gp>.2?'dn':''}">${g.gp!=null?(g.gp>0?'+':'')+pct(g.gp,0):'–'}</td><td>${fmt(b.khm)}</td><td>${fmt(b.vl)}</td><td>${fmt(b.tu)}</td><td>${fmt(n.mt_khm)}</td><td>${fmt(n.mt_bh_tn!=null?n.mt_bh_tn+3*(n.mt_bh_dl||0):null)}</td><td>${fmt(n.mt_motk)}</td><td>${fmt(n.mt_naprut)}</td></tr>`}).join('');
  const sb=k=>D.bu.filter(r=>META[r.p]).reduce((s,r)=>s+(r[k]||0),0);
@@ -1131,6 +1131,33 @@ function krec(mon){let j=0;document.querySelectorAll('#khs .sl').forEach(sl=>{co
 /* scale slide 1280×720 vào khung */
 function kfit(){document.querySelectorAll('#khs .slw').forEach(w=>{const s=w.clientWidth/1280;w.style.height=(720*s)+'px';w.firstElementChild.style.transform=`scale(${s})`})}
 window.addEventListener('resize',()=>{if(document.body.classList.contains('kh'))kfit();if(KP.on)kshow()});
+/* xuất file trình chiếu offline (PPTX / PDF) – chụp đúng slide đang hiển thị, kèm phần QLKV đã chỉnh */
+function kjs(u){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+async function kexport(fmt){
+ const st=document.getElementById('kst'),old=st?st.textContent:'';const say=t=>{if(st)st.textContent=t};
+ try{
+  say('⏳ Đang tải thư viện…');
+  if(!window.html2canvas)await kjs('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+  if(fmt==='pptx'&&!window.PptxGenJS)await kjs('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
+  if(fmt==='pdf'&&!(window.jspdf&&window.jspdf.jsPDF))await kjs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+  const ed=document.body.classList.contains('kedit');document.body.classList.remove('kedit');
+  document.querySelectorAll('#khs .ed:focus,#khs .rec:focus').forEach(e=>e.blur());
+  document.querySelectorAll('#khs .rec,#khs .ed').forEach(x=>{if(!x.textContent.trim())x.setAttribute('data-xe','1');else x.removeAttribute('data-xe')});
+  const sl=[...document.querySelectorAll('#khs .sl')],imgs=[];
+  for(let i=0;i<sl.length;i++){say(`⏳ Đang chụp slide ${i+1}/${sl.length}…`);
+   const c=await html2canvas(sl[i],{scale:2,width:1280,height:720,backgroundColor:'#ffffff',useCORS:true,logging:false,
+     onclone:(d,el)=>{el.querySelectorAll('[data-xe]').forEach(x=>x.remove());el.querySelectorAll('.pe:not(.fill)').forEach(x=>x.style.visibility='hidden');el.querySelectorAll('.scb').forEach(x=>x.remove());el.style.transform='none';el.style.margin='0';const w=el.parentElement;if(w){w.style.height='720px';w.style.width='1280px'}}});
+   imgs.push(c.toDataURL('image/jpeg',.92))}
+  if(ed)document.body.classList.add('kedit');
+  const tn=(document.getElementById('ksel')||{}).selectedOptions,lab=(tn&&tn[0]?tn[0].textContent:'').replace(/\s*\(.*\)/,'').replace('/','-');
+  const name='KHKD_KV105_'+(lab||'thang');
+  say('⏳ Đang tạo file…');
+  if(fmt==='pptx'){const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.title=name;
+   imgs.forEach(d=>{const s=p.addSlide();s.addImage({data:d,x:0,y:0,w:13.333,h:7.5})});await p.writeFile({fileName:name+'.pptx'})}
+  else{const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'px',format:[1280,720],compress:true});
+   imgs.forEach((d,i)=>{if(i)pdf.addPage([1280,720],'landscape');pdf.addImage(d,'JPEG',0,0,1280,720)});pdf.save(name+'.pdf')}
+  say('✅ Đã tải '+name+'.'+fmt);setTimeout(()=>say(old),5000)
+ }catch(e){console.error(e);document.body.classList.toggle('kedit',KEDIT);say('⚠️ Xuất file lỗi – kiểm tra kết nối mạng rồi thử lại')}}
 /* trình chiếu */
 const KP={on:false,i:0};
 function kshow(){const ov=document.getElementById('kov'),sl=document.querySelectorAll('#khs .sl');const n=sl.length;KP.i=Math.max(0,Math.min(n-1,KP.i));
