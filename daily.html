@@ -300,22 +300,29 @@ function charts(){
  const base=(title,extra)=>Object.assign({responsive:true,maintainAspectRatio:false,animation:false,plugins:{title:{display:true,text:title,font:{size:14}},legend:{position:'bottom'}},scales:{x:{title:{display:true,text:'Ngày'},grid:{display:false},ticks:{maxRotation:0,autoSkip:true}},y:{grace:'18%',ticks:{callback:v=>ty(v)}},y1:{position:'right',grid:{display:false},grace:'110%',ticks:{callback:v=>fmt(v)}}}},extra||{});
  const LI=(()=>{let k=-1;X.forEach((x,i)=>{if(D.days.some(d=>+d.date.slice(8)===x&&d.date<=DAY.date))k=i});return k})();
  const ty=v=>v==null?'':Math.abs(v)>=1000?(v/1000).toFixed(1).replace('.',',')+' tỷ':fmt(Math.round(v));
- const mk=(id,title,a,b,mt,lbl)=>{if(CH[id])CH[id].destroy();CH[id]=new Chart(document.getElementById(id),{data:{labels:X,datasets:[
+ const serD=f=>X.map(x=>{const d=at(x);if(!d)return null;const v=f(d,kv(d));return v==null||!isFinite(v)?null:v});
+ const ckp=(d,k)=>{const v=d.ck&&d.ck.kv?d.ck.kv[k]:null;return typeof v==='number'?v:null};
+ const DKP=(()=>{let a=0;(MT.rut_t1||[]).forEach((v,i)=>{const p=(MT.rutp_t1||[])[i];if(v!=null&&p)a+=v/p});return a})();
+ const ckNet=serD((d,t)=>t.net.th-t.net.vs),ckGnn=serD((d,t)=>{const p=ckp(d,'gnn');return p==null||p<=-1?null:t.gnn.th/(1+p)}),
+  ckKsl=serD((d,t)=>{const p=ckp(d,'khmsl');return p==null||p<=-1?null:t.ksl.th/(1+p)}),ckRfw=serD((d,t)=>t.rfw.ck),
+  ckRut=serD((d,t)=>{const g=ckGnn[+d.date.slice(8)-1],n=t.net.th-t.net.vs;return g==null||t.rfw.ck==null||!DKP?null:(g-n)/DKP-t.rfw.ck});
+ const mk=(id,title,a,b,mt,lbl,ck)=>{if(CH[id])CH[id].destroy();CH[id]=new Chart(document.getElementById(id),{data:{labels:X,datasets:[
    {type:'line',label:lbl+' lũy kế',data:a,borderColor:'#0b7a3e',backgroundColor:'#0b7a3e',spanGaps:true,pointRadius:4,borderWidth:3,order:1,datalabels:{display:c=>c.dataIndex===LI?true:'auto',align:'top',offset:6,clamp:true,color:'#0b7a3e',backgroundColor:'rgba(255,255,255,.85)',borderRadius:3,padding:{top:1,bottom:1,left:3,right:3},font:{weight:'700',size:11},formatter:v=>v==null?'':ty(v)}},
    {type:'line',label:'Đường MT',data:line(mt),borderColor:'#c0392b',borderDash:[6,4],pointRadius:0,borderWidth:1.5,order:2,datalabels:{display:false}},
+   {type:'line',label:'T-1 cùng kỳ',data:ck,borderColor:'#5cb85c',backgroundColor:'#5cb85c',borderDash:[6,4],spanGaps:true,pointRadius:2,borderWidth:2,order:2,datalabels:{display:false}},
    {type:'bar',label:'Phát sinh trong ngày',data:b,yAxisID:'y1',backgroundColor:b.map(v=>v==null?'transparent':v>=0?'rgba(46,158,91,.35)':'rgba(225,87,89,.45)'),order:3,datalabels:{display:'auto',anchor:'end',align:'end',offset:2,clamp:true,color:'#666',font:{size:10},formatter:v=>v==null?'':(v>0?'+':'')+fmt(Math.round(v))}}]},
   options:base(title)})};
- mk('c1','Tăng Net lũy kế vs MT '+fmt(T.net.mt),ser(t=>t.net.th),inc(t=>t.net.th),T.net.mt,'Net');
- mk('c2','Giải ngân Net lũy kế vs MT '+fmt(T.gnn.mt),ser(t=>t.gnn.th),inc(t=>t.gnn.th),T.gnn.mt,'GNN');
- mk('c3','KHM (số KH) lũy kế vs MT '+fmt(T.ksl.mt),ser(t=>t.ksl.th),inc(t=>t.ksl.th),T.ksl.mt,'KHM (KH)');
+ mk('c1','Tăng Net lũy kế vs MT '+fmt(T.net.mt),ser(t=>t.net.th),inc(t=>t.net.th),T.net.mt,'Net',ckNet);
+ mk('c2','Giải ngân Net lũy kế vs MT '+fmt(T.gnn.mt),ser(t=>t.gnn.th),inc(t=>t.gnn.th),T.gnn.mt,'GNN',ckGnn);
+ mk('c3','KHM (số KH) lũy kế vs MT '+fmt(T.ksl.mt),ser(t=>t.ksl.th),inc(t=>t.ksl.th),T.ksl.mt,'KHM (KH)',ckKsl);
  if(CH.c4)CH.c4.destroy();
  const pl=(al)=>({display:c=>c.dataIndex===LI?true:'auto',align:al,offset:6,clamp:true,backgroundColor:'rgba(255,255,255,.85)',borderRadius:3,padding:{top:1,bottom:1,left:3,right:3},font:{weight:'700',size:11},formatter:v=>v==null?'':pct(v,1)});
  CH.c4=new Chart(document.getElementById('c4'),{type:'line',data:{labels:X,datasets:[
   {label:'%RFW',data:ser(t=>t.rfw.th),borderColor:'#e15759',backgroundColor:'#e15759',spanGaps:true,pointRadius:4,borderWidth:2.6,datalabels:Object.assign(pl('top'),{color:'#c0392b'})},
-  {label:'MT %RFW',data:X.map(()=>T.rfw.mt),borderColor:'#e15759',borderDash:[6,4],pointRadius:0,borderWidth:1.2,datalabels:{display:false}},
+  {label:'%RFW T-1 cùng kỳ',data:ckRfw,borderColor:'#e15759',backgroundColor:'#e15759',borderDash:[6,4],spanGaps:true,pointRadius:2,borderWidth:1.6,datalabels:{display:false}},
   {label:'%Rút tách đáo',data:ser(t=>t.rut.thp),borderColor:'#4e79a7',backgroundColor:'#4e79a7',spanGaps:true,pointRadius:4,borderWidth:2.6,datalabels:Object.assign(pl('bottom'),{color:'#2c5d8f'})},
-  {label:'Rút DB chạy đều',data:X.map(x=>T.rut.db*x/ND),borderColor:'#4e79a7',borderDash:[6,4],pointRadius:0,borderWidth:1.2,datalabels:{display:false}}]},
-  options:base('%RFW và %Rút tách đáo theo ngày',{scales:{x:{title:{display:true,text:'Ngày'},grid:{display:false},ticks:{maxRotation:0,autoSkip:true}},y:{beginAtZero:true,grace:'15%',ticks:{callback:v=>pct(v,0)}}}})});
+  {label:'%Rút T-1 cùng kỳ (ước tính)',data:ckRut,borderColor:'#4e79a7',backgroundColor:'#4e79a7',borderDash:[6,4],spanGaps:true,pointRadius:2,borderWidth:1.6,datalabels:{display:false}}]},
+  options:base('%RFW và %Rút tách đáo theo ngày',{scales:{x:{title:{display:true,text:'Ngày'},grid:{display:false},ticks:{maxRotation:0,autoSkip:true}},y:{beginAtZero:true,grace:'15%',ticks:{callback:v=>pct(v,1)}}}})});
 }
 async function shot(sid){const s=document.getElementById(sid),c=s.querySelector('.card');s.classList.add('shot');c.style.overflow='visible';
  const tb=c.querySelector('table');const w=Math.max(c.scrollWidth,tb.scrollWidth+30);
